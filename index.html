@@ -136,6 +136,22 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px}
 .set-row .grow{flex:1}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(30,30,32,.92);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.save-pill{display:inline-flex;align-items:center;gap:5px;flex:none;background:rgba(0,122,255,.12);color:var(--blue);font-weight:700;font-size:15px;border-radius:999px;padding:9px 15px;min-height:42px}
+.save-pill:active{opacity:.55}
+a.save-link{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.sheet-mask{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet-mask{align-items:center;padding:20px}.sheet{border-radius:24px}}
+.sheet-grab{width:40px;height:5px;border-radius:99px;background:var(--sep);margin:2px auto 14px}
+.sheet h2{font-size:21px;margin:0 0 6px}
+.sheet .sheet-file{font-size:14px;color:var(--sub2);line-height:1.55;word-break:break-all}
+.sheet-preview{margin:14px 0;background:var(--card2);border-radius:16px;padding:10px;text-align:center}
+.sheet-preview img{max-width:100%;max-height:52dvh;border-radius:10px;background:#fff;-webkit-touch-callout:default}
+.sheet-preview iframe{width:100%;height:42dvh;border:0;border-radius:10px;background:#fff}
+.sheet-preview video{width:100%;max-height:52dvh;border-radius:10px;background:#000}
+.sheet-preview pre{margin:0;text-align:left;white-space:pre-wrap;word-break:break-word;max-height:38dvh;overflow:auto;font-size:14px;line-height:1.6}
+.sheet-steps{font-size:14.5px;color:var(--sub2);line-height:1.7;margin:12px 2px 4px}
+.sheet-steps b{color:var(--text)}
 .hidden{display:none!important}
 .note{font-size:13px;color:var(--sub);line-height:1.6;margin-top:10px}
 .two-slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -165,7 +181,7 @@ audio{width:100%;margin-top:10px}
   <!-- 文件 -->
   <section id="view-files" class="view hidden">
     <h1 class="large-title">文件</h1>
-    <p class="detail-desc">这里是本次打开页面后生成的文件，关掉页面就会清空。重要成品请下载到手机里保存。</p>
+    <p class="detail-desc">这里是本次打开页面后生成的文件，关掉页面就会清空。点每行右边的「保存」，iPhone 选「存储到文件」存好。</p>
     <div id="files-list"></div>
   </section>
 
@@ -190,7 +206,7 @@ audio{width:100%;margin-top:10px}
     <div class="list-card">
       <div class="set-row"><div class="grow">本地处理<div class="sub">照片和 PDF 不离开你的设备。提取文字第一次使用要下载中文识别包（只下载工具，不上传你的图片），之后识别也在本地完成。</div></div></div>
       <div class="set-row"><div class="grow">证件照说明<div class="sub">简版排版不自动抠图换底：背景色填在照片四周。想要干净底色，先用纯色墙面自拍再选接近的底色。</div></div></div>
-      <div class="set-row"><div class="grow">格式转换说明<div class="sub">图片（含 HEIC 尝试解码）、PDF、Word(docx)、Excel、PPT(pptx 简版)、文本、音频、视频都在本机转。老式 .doc/.ppt/.xls 复杂排版、加密文件可能失败；视频和 M4A/OGG 音频是实时转录，时长多久转多久。第一次用部分转换要联网加载组件（只下工具，不上传文件）。CAD 图纸只转 DXF，DWG 是闭源二进制格式，需先在 CAD 软件里另存为 DXF 再转；填充图案以半透明色块代替，外部参照、三维实体可能缺失。</div></div></div>
+      <div class="set-row"><div class="grow">格式转换说明<div class="sub">图片（含 HEIC 尝试解码）、PDF、Word(docx)、Excel、PPT(pptx 简版)、文本、音频、视频都在本机转。老式 .doc/.ppt/.xls 复杂排版、加密文件可能失败；视频和 M4A/OGG 音频是实时转录，时长多久转多久。第一次用部分转换要联网加载组件（只下工具，不上传文件）。CAD 图纸只转 DXF，DWG 是闭源二进制格式，需先在 CAD 软件里另存为 DXF 再转；转出的是矢量 PDF，线条和文字放大不糊，中文标注嵌入字体子集（首次需联网下载字体分片，不上传图纸）；填充图案以半透明色块代替，外部参照、三维实体可能缺失。</div></div></div>
       <div class="set-row"><div class="grow">压缩 PDF 说明<div class="sub">把每一页重新编码成图片再合成，文件变小，但文字不能再复制选中。原件请自己留好。</div></div></div>
     </div>
   </section>
@@ -206,6 +222,7 @@ audio{width:100%;margin-top:10px}
   <button data-nav="toolbox" class="active"><span data-icon="box"></span>工具箱</button>
   <button data-nav="settings"><span data-icon="gear"></span>设置</button>
 </nav>
+<div class="sheet-mask hidden" id="save-sheet" role="dialog" aria-modal="true" aria-labelledby="save-sheet-title"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -273,7 +290,7 @@ var TOOLS=[
 {id:'fmtexcel',name:'Excel 转换',desc:'xlsx / csv 互转，也可转文本',icon:'table',color:'#ddf5e3',fg:'#1d7a3a',group:'format',kw:'格式转换 excel xlsx csv 表格 转csv'},
 {id:'fmttext',name:'文本转换',desc:'TXT/Markdown/HTML/JSON/CSV 互转',icon:'text',color:'#f6e1fb',fg:'#9333c9',group:'format',kw:'格式转换 txt markdown md html json csv 文本'},
 {id:'fmtppt',name:'PPT 转换',desc:'pptx 转 PDF / 图片 / 文本（简版）',icon:'slides',color:'#ffedd9',fg:'#d24726',group:'format',kw:'格式转换 ppt pptx 幻灯片 转pdf 转图片'},
-{id:'fmtcad',name:'CAD 转 PDF',desc:'DXF 图纸转 PDF（DWG 需先另存 DXF）',icon:'draft',color:'#e3ecfd',fg:'#185abd',group:'format',kw:'格式转换 CAD cad dxf dwg 图纸 转pdf 平面图 户型图 施工图'},
+{id:'fmtcad',name:'CAD 转 PDF',desc:'DXF 图纸转矢量 PDF，放大不糊（DWG 需先另存 DXF）',icon:'draft',color:'#e3ecfd',fg:'#185abd',group:'format',kw:'格式转换 CAD cad dxf dwg 图纸 转pdf 矢量 高清 平面图 户型图 施工图'},
 {id:'fmtvideo',name:'视频转换',desc:'mp4/mov/webm 互转（实时转录）',icon:'video',color:'#e6e4fd',fg:'#5e5ce6',group:'format',kw:'格式转换 视频 mp4 mov webm 转格式'},
 {id:'fmtaudio',name:'音频转换',desc:'mp3/wav/m4a/ogg 互转',icon:'music',color:'#ffe4ec',fg:'#e0218a',group:'format',kw:'格式转换 音频 mp3 wav m4a ogg 录音'}
 ];
@@ -286,10 +303,139 @@ var outputs=[]; var defaultQuality=0.9; var session={};
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
 function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
 function stamp(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
-function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}
+/* ---------- 保存成品 ----------
+   iPhone 的应用内浏览器经常拦下 a[download] 的 Blob 下载（点了没反应），
+   所以手机上先用系统分享菜单存到「文件」App；分享用不了时打开预览页
+   长按保存；电脑上仍直接下载。所有工具的成品都走 downloadBlob 这一条路。 */
+var MIME_BY_EXT={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',txt:'text/plain',md:'text/markdown',html:'text/html',json:'application/json',csv:'text/csv',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+function cleanMime(blob,name){
+  var t=((blob&&blob.type)||'').split(';')[0].trim().toLowerCase();
+  if(t&&t!=='application/octet-stream')return t;
+  var m=/\.([^.]+)$/.exec(name||'');
+  return (m&&MIME_BY_EXT[m[1].toLowerCase()])||t||'application/octet-stream';
+}
+function isIOSDevice(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function isTouchDevice(){
+  return isIOSDevice()||/Android/i.test(navigator.userAgent)
+    ||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
+}
+function shareFileFor(blob,name){
+  if(!navigator.share||!navigator.canShare||typeof File==='undefined')return null;
+  try{
+    var file=new File([blob],name,{type:cleanMime(blob,name)});
+    return navigator.canShare({files:[file]})?file:null;
+  }catch(e){return null;}
+}
+function shareBlob(blob,name){
+  var file=shareFileFor(blob,name);
+  if(!file)return false;
+  /* 必须在点击的当下同步调起，中间不能等异步，否则 iOS 会拒绝 */
+  var p;
+  try{p=navigator.share({files:[file],title:name});}
+  catch(e){openSaveSheet(blob,name,'分享菜单没打开，改用下面的预览保存');return true;}
+  if(p&&p.then){
+    p.then(function(){toast('选了「存储到文件」，就在「文件」App 里');})
+     .catch(function(e){
+       if(e&&e.name==='AbortError')toast('已取消保存，成品还在底部「文件」里，可再点保存');
+       else openSaveSheet(blob,name,'分享菜单没打开，改用下面的预览保存');
+     });
+  }
+  return true;
+}
+function anchorDownload(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},60000);
+}
+function downloadBlob(blob,name){
+  name=name||'成品';
+  if(!blob||!blob.size){toast('成品是空的，没法保存，请重新转换一次');return;}
+  try{
+    if(isTouchDevice()){
+      if(shareBlob(blob,name))return;
+      /* 手机上分享用不了（多见于应用内浏览器）：别再偷偷点 a[download]，
+         那正是点了没反应的原因；直接打开预览保存页让用户长按/打开存。 */
+      openSaveSheet(blob,name,'这个浏览器不支持分享保存，用下面的预览保存');
+      return;
+    }
+    anchorDownload(blob,name);
+    toast('已开始下载，看看浏览器的下载记录');
+  }catch(e){
+    try{openSaveSheet(blob,name,'直接下载没成功，改用下面的预览保存');}
+    catch(e2){toast('保存失败，成品还在底部「文件」里，可再点保存试试');}
+  }
+}
+function openSaveSheet(blob,name,reason){
+  var sheet=$('#save-sheet');if(!sheet){toast('保存失败，请到 Safari 里打开再试');return;}
+  var type=cleanMime(blob,name);
+  var url=URL.createObjectURL(blob);
+  setTimeout(function(){URL.revokeObjectURL(url);},600000);
+  var preview='',steps='',openLabel='打开 / 下载文件';
+  if(type.indexOf('image/')===0){
+    preview='<img src="'+url+'" alt="成品预览">';
+    steps='<b>长按上面这张图</b>，选「存储图像」就存进相册；也可以点下面打开大图再长按保存。';
+    openLabel='打开图片（长按保存）';
+  }else if(type==='application/pdf'){
+    preview='<iframe src="'+url+'#toolbar=0" title="PDF 预览"></iframe>';
+    steps='点下面<b>「打开 PDF」</b>，打开后点页面上的<b>分享图标</b>，选<b>「存储到文件」</b>就存好了。';
+    openLabel='打开 PDF（再点分享存到文件）';
+  }else if(type.indexOf('video/')===0){
+    preview='<video controls playsinline src="'+url+'"></video>';
+    steps='点下面<b>打开视频</b>，打开后点<b>分享图标</b>选<b>「存储到文件」</b>或「存储视频」。';
+    openLabel='打开视频（再点分享保存）';
+  }else if(type.indexOf('audio/')===0){
+    preview='<audio controls src="'+url+'"></audio>';
+    steps='点下面<b>打开音频</b>，打开后点<b>分享图标</b>选<b>「存储到文件」</b>。';
+    openLabel='打开音频（再点分享保存）';
+  }else if(type.indexOf('text/')===0||type==='application/json'){
+    preview='<pre id="save-sheet-text">正在打开预览…</pre>';
+    steps='点下面<b>打开文件</b>，打开后点<b>分享图标</b>选<b>「存储到文件」</b>；上面的文字也可以长按全选复制。';
+    openLabel='打开文件（再点分享保存）';
+  }else{
+    preview='<div style="padding:18px 6px;color:var(--sub2)">'+icon('file',44)+'<div style="margin-top:8px">'+escHtml(name)+'</div></div>';
+    steps='点下面<b>打开 / 下载文件</b>，打开后点<b>分享图标</b>选<b>「存储到文件」</b>。';
+  }
+  var canShare=!!shareFileFor(blob,name);
+  sheet.innerHTML='<div class="sheet"><div class="sheet-grab"></div>'
+    +'<h2 id="save-sheet-title">保存成品</h2>'
+    +'<div class="sheet-file">'+escHtml(name)+' · '+fmtSize(blob.size)+(reason?'<br>'+escHtml(reason):'')+'</div>'
+    +'<div class="sheet-preview">'+preview+'</div>'
+    +'<div class="sheet-steps">'+steps+'</div>'
+    +(canShare?'<button class="primary" id="save-sheet-share">分享 / 存到「文件」</button>':'')
+    +'<a class="primary save-link" id="save-sheet-open" href="'+url+'" download="'+escHtml(name)+'" target="_blank" rel="noopener">'+openLabel+'</a>'
+    +'<button class="secondary" id="save-sheet-close">关闭（成品还在底部「文件」里）</button>'
+    +'</div>';
+  sheet.classList.remove('hidden');
+  function close(){sheet.classList.add('hidden');sheet.innerHTML='';}
+  $('#save-sheet-close').onclick=close;
+  sheet.onclick=function(e){if(e.target===sheet)close();};
+  var shareBtn=$('#save-sheet-share');
+  if(shareBtn)shareBtn.onclick=function(){if(!shareBlob(blob,name))toast('分享用不了，用下面的打开保存');};
+  $('#save-sheet-open').onclick=function(){toast('已打开预览，按提示点分享存到「文件」；没打开就回底部「文件」再试');};
+  var textEl=$('#save-sheet-text');
+  if(textEl&&blob.text){
+    blob.text().then(function(t){textEl.textContent=t.slice(0,20000);})
+      .catch(function(){textEl.textContent='预览打不开，点下面打开文件保存';});
+  }
+}
 function addOutput(name,blob){var o={name:name,blob:blob,url:URL.createObjectURL(blob),size:blob.size,time:new Date()};outputs.unshift(o);renderFiles();return o;}
 function showResult(html){var r=$('#result');if(!r)return;r.classList.add('show');r.innerHTML='<div class="ok"><span class="badge">'+icon('check',19)+'</span>做好了</div>'+html;r.scrollIntoView({behavior:'smooth',block:'nearest'});}
-function resultDownload(o,preview){var h='';if(preview)h+='<img class="preview-img" src="'+o.url+'" alt="成品预览" style="margin-bottom:12px">';h+='<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+'</div><button class="primary" id="dl-btn">'+'下载成品</button><p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>';showResult(h);$('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};}
+function downloadButtonsHtml(primaryLabel){
+  return '<button class="primary" id="dl-btn">'+(primaryLabel||'保存到手机')+'</button>'
+    +'<button class="secondary" id="preview-btn">打开预览（长按 / 分享保存）</button>'
+    +'<p class="note">点「保存」后，iPhone 在弹出菜单里选「存储到文件」（图片可选「存储图像」）；电脑会直接下载。成品也已放进底部「文件」，本次打开期间可再保存。</p>';
+}
+function bindDownloadButtons(o){
+  var dl=$('#dl-btn'),pv=$('#preview-btn');
+  if(dl)dl.onclick=function(){downloadBlob(o.blob,o.name);};
+  if(pv)pv.onclick=function(){openSaveSheet(o.blob,o.name,'');};
+}
+function resultDownload(o,preview){var h='';if(preview)h+='<img class="preview-img" src="'+o.url+'" alt="成品预览" style="margin-bottom:12px">';h+='<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+'</div>'+downloadButtonsHtml();showResult(h);bindDownloadButtons(o);}
 function setStatus(msg,pct){var s=$('#status');if(s)s.textContent=msg||'';var panel=$('#status-panel');if(panel)panel.style.display=(msg||pct!=null)?'block':'none';var bar=$('#progress');if(bar){if(pct==null){bar.style.display='none';}else{bar.style.display='block';bar.firstElementChild.style.width=Math.round(pct*100)+'%';}}}
 function busy(btn,on,label){if(!btn)return;if(on){btn._label=btn.textContent;btn.disabled=true;btn.textContent=label||'处理中…';}else{btn.disabled=false;btn.textContent=btn._label||btn.textContent;}}
 function loadImage(file){return new Promise(function(res,rej){var url=typeof file==='string'?file:URL.createObjectURL(file);var img=new Image();img.onload=function(){res(img);};img.onerror=function(){rej(new Error('图片打不开，换一张试试'));};img.src=url;});}
@@ -336,7 +482,7 @@ $('#search').addEventListener('input',function(e){
 function fileItemHtml(o,i){var isImg=o.blob.type.indexOf('image/')===0;
   return '<div class="file-item">'+(isImg?'<img src="'+o.url+'" alt="">':'<span class="icon sm" style="background:#ffe9e8;color:#e8251c">'+icon('file',24)+'</span>')
   +'<div class="meta"><div class="name">'+escHtml(o.name)+'</div><div class="size">'+fmtSize(o.size)+' · '+o.time.getHours()+':'+('0'+o.time.getMinutes()).slice(-2)+'</div></div>'
-  +'<button class="mini-btn" data-dl="'+i+'" aria-label="下载">'+icon('download',18)+'</button></div>';}
+  +'<button class="save-pill" data-dl="'+i+'" aria-label="保存 '+escHtml(o.name)+'">'+icon('download',17)+'保存</button></div>';}
 function renderFiles(){
   var html=outputs.length?'<div class="list-card">'+outputs.map(fileItemHtml).join('')+'</div>'
     :'<div class="card empty">'+icon('folder',52)+'<br>还没有生成文件<br>去工具箱做一个，成品会出现在这里</div>';
@@ -843,7 +989,7 @@ function toolPdf2Img(){
         var o=addOutput(name,blob);
         var fig=document.createElement('figure');
         fig.innerHTML='<img src="'+o.url+'" alt="第'+i+'页"><figcaption>第 '+i+' 页 · '+fmtSize(blob.size)+'</figcaption>';
-        var btn=document.createElement('button');btn.textContent='下载这页';
+        var btn=document.createElement('button');btn.textContent='保存这页';
         (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
         fig.appendChild(btn);$('#thumbs').appendChild(fig);
       }
@@ -1202,7 +1348,7 @@ function toolFmtImg(){
         var o=addOutput(name,blob);ok++;
         var fig=document.createElement('figure');
         fig.innerHTML='<img src="'+o.url+'" alt=""><figcaption>'+escHtml(name)+' · '+fmtSize(blob.size)+'</figcaption>';
-        var btn=document.createElement('button');btn.textContent='下载这张';
+        var btn=document.createElement('button');btn.textContent='保存这张';
         (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
         fig.appendChild(btn);$('#thumbs').appendChild(fig);
       }catch(e){fail.push(f.name+'（'+(e.message||'失败')+'）');}
@@ -1264,7 +1410,7 @@ function toolFmtPdfImg(){
         var o=addOutput(name,blob);
         var fig=document.createElement('figure');
         fig.innerHTML='<img src="'+o.url+'" alt="第'+i+'页"><figcaption>第 '+i+' 页 · '+fmtSize(blob.size)+'</figcaption>';
-        var btn=document.createElement('button');btn.textContent='下载这页';
+        var btn=document.createElement('button');btn.textContent='保存这页';
         (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
         fig.appendChild(btn);$('#thumbs').appendChild(fig);
       }
@@ -1800,7 +1946,7 @@ function toolFmtPpt(){
           var o=addOutput(name+'-第'+(j+1)+'页.'+target,blob);
           var fig=document.createElement('figure');
           fig.innerHTML='<img src="'+o.url+'" alt=""><figcaption>第 '+(j+1)+' 页 · '+fmtSize(blob.size)+'</figcaption>';
-          var btn=document.createElement('button');btn.textContent='下载这页';
+          var btn=document.createElement('button');btn.textContent='保存这页';
           (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
           fig.appendChild(btn);$('#thumbs').appendChild(fig);
         }
@@ -1915,9 +2061,8 @@ function toolFmtAudio(){
       var o=addOutput(name+'.'+target,blob);
       showResult('<audio controls src="'+o.url+'"></audio>'
         +'<div class="status" style="margin-top:10px">'+escHtml(o.name)+' · '+fmtSize(o.size)+'</div>'
-        +'<button class="primary" id="dl-btn">下载成品</button>'
-        +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
-      $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+        +downloadButtonsHtml());
+      bindDownloadButtons(o);
     }catch(e){setStatus('');toast(e.message||'转换失败');}
     busy(this,false);
   };
@@ -2000,9 +2145,8 @@ function toolFmtVideo(){
         setStatus('');
         showResult('<video controls playsinline style="width:100%;border-radius:14px;background:#000" src="'+o.url+'"></video>'
           +'<div class="status" style="margin-top:10px">'+escHtml(o.name)+' · '+fmtSize(o.size)+' · '+W+' × '+H+'</div>'
-          +'<button class="primary" id="dl-btn">下载成品</button>'
-          +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
-        $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+          +downloadButtonsHtml());
+        bindDownloadButtons(o);
       }
     }catch(e){setStatus('');toast(e.message||'转换失败');}
     if(audioCtx)audioCtx.close().catch(function(){});
@@ -2132,7 +2276,7 @@ function cadPath(ctx,pts,closed,style,mat,fill,widthUnits){
 }
 function arcPts(cx,cy,r,a1deg,a2deg){
   var sweep=((a2deg-a1deg)%360+360)%360;if(sweep===0)sweep=360;
-  var seg=Math.max(8,Math.ceil(sweep/6)),pts=[],i;
+  var seg=Math.max(8,Math.ceil(sweep/3)),pts=[],i;
   for(i=0;i<=seg;i++){var a=(a1deg+sweep*i/seg)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
   return pts;
 }
@@ -2149,7 +2293,7 @@ function bulgePts(p1,p2,bulge){
   var cy=(sq1*(p2[0]-mid[0])+sq2*(p1[0]-p2[0])+sq3*(mid[0]-p1[0]))/d;
   var r=Math.hypot(p1[0]-cx,p1[1]-cy);
   var a1=Math.atan2(p1[1]-cy,p1[0]-cx),sweep=4*Math.atan(bulge);
-  var seg=Math.max(6,Math.ceil(Math.abs(sweep)/(Math.PI/30))),pts=[],i;
+  var seg=Math.max(6,Math.ceil(Math.abs(sweep)/(Math.PI/60))),pts=[],i;
   for(i=1;i<=seg;i++){var a=a1+sweep*i/seg;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
   pts[pts.length-1]=p2;
   return pts;
@@ -2326,7 +2470,7 @@ function expandCadList(ctx,list,mat,inherit,depth,inBlock){
       var ecx=eNum(e,10,0),ecy=eNum(e,20,0),mx=eNum(e,11,0),my=eNum(e,21,0),ratio=eNum(e,40,1);
       var t1=eNum(e,41,0),t2=eNum(e,42,Math.PI*2);
       var sweep=t2-t1;while(sweep<=0)sweep+=Math.PI*2;
-      pts=[];var seg=Math.max(16,Math.ceil(sweep/(Math.PI/36)));
+      pts=[];var seg=Math.max(16,Math.ceil(sweep/(Math.PI/60)));
       for(i=0;i<=seg;i++){var t=t1+sweep*i/seg;
         pts.push([ecx+mx*Math.cos(t)-my*ratio*Math.sin(t),ecy+my*Math.cos(t)+mx*ratio*Math.sin(t)]);}
       cadPath(ctx,pts,sweep>=Math.PI*2-0.01,style,mat);
@@ -2415,26 +2559,79 @@ function expandCadList(ctx,list,mat,inherit,depth,inBlock){
     }
   }
 }
+function cadPrimBBox(p){
+  var minX=1e18,minY=1e18,maxX=-1e18,maxY=-1e18;
+  function grow(x,y){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
+  if(p.kind==='path')p.pts.forEach(function(q){grow(q[0],q[1]);});
+  else if(p.kind==='point')grow(p.x,p.y);
+  else if(p.kind==='text'){
+    var w=0;for(var i=0;i<p.str.length;i++)w+=p.str.charCodeAt(i)>255?1:0.62;
+    w*=p.h*p.widthFactor;
+    var lines=p.str.split('\n').length;
+    grow(p.x-w/2,p.y-p.h*lines);grow(p.x+w/2,p.y+p.h*lines);
+  }
+  return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
+}
+function cadUnionBounds(prims){
+  var minX=1e18,minY=1e18,maxX=-1e18,maxY=-1e18;
+  prims.forEach(function(p){
+    var b=p.bbox;
+    if(b.minX<minX)minX=b.minX;if(b.minY<minY)minY=b.minY;
+    if(b.maxX>maxX)maxX=b.maxX;if(b.maxY>maxY)maxY=b.maxY;
+  });
+  if(!(maxX>minX))maxX=minX+1;
+  if(!(maxY>minY))maxY=minY+1;
+  return {minX:minX,minY:minY,maxX:maxX,maxY:maxY};
+}
+/* 主体图纸聚类：图纸常有少量图元散落在离主体极远处（旧图残留、散落的图块），
+   若按全部图元算范围，主体会被缩成一小块。按图元中心找空档：
+   只有当一侧是少数（≤25%）且空档比主体本身还大时，才把那侧算作离群；
+   两张并排的正常图纸互为大块、空档相对小，不会被裁。 */
+function cadMainPrims(prims){
+  var cur=prims.slice();
+  for(var iter=0;iter<12&&cur.length>=8;iter++){
+    var trimmed=null;
+    for(var axis=0;axis<2&&!trimmed;axis++){
+      var key=axis===0?'cx':'cy',other=axis===0?'cy':'cx';
+      var sorted=cur.slice().sort(function(a,b){return a[key]-b[key];});
+      var gaps=[];
+      for(var i=1;i<sorted.length;i++){
+        var gap=sorted[i][key]-sorted[i-1][key];
+        if(gap>0)gaps.push({gap:gap,idx:i});
+      }
+      gaps.sort(function(a,b){return b.gap-a.gap;});
+      for(var g=0;g<Math.min(gaps.length,24)&&!trimmed;g++){
+        var left=sorted.slice(0,gaps[g].idx),right=sorted.slice(gaps[g].idx);
+        var main=left.length>=right.length?left:right;
+        var minor=main===left?right:left;
+        if(minor.length/cur.length>0.25)continue;
+        var mainSpan=Math.abs(main[main.length-1][key]-main[0][key]);
+        var oMin=1e18,oMax=-1e18;
+        main.forEach(function(p){if(p[other]<oMin)oMin=p[other];if(p[other]>oMax)oMax=p[other];});
+        if(gaps[g].gap>Math.max(mainSpan,(oMax-oMin)*0.5))trimmed=main;
+      }
+    }
+    if(!trimmed)break;
+    cur=trimmed;
+  }
+  return cur;
+}
 function expandCad(dxf){
   var ctx={dxf:dxf,prims:[],stats:{total:0,drawn:0,skipped:{},paper:0,hidden:0,hatch:0,spline:0,dimNoBlock:0}};
   expandCadList(ctx,dxf.entities,matId(),{color:null,dash:null,lwMm:null},0,false);
   if(!ctx.prims.length)
     throw new Error('没找到能画的图元：可能是空图、只有外部参照，或内容都在纸空间/关闭的图层里');
-  var minX=1e18,minY=1e18,maxX=-1e18,maxY=-1e18;
-  function grow(x,y){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
   ctx.prims.forEach(function(p){
-    if(p.kind==='path')p.pts.forEach(function(q){grow(q[0],q[1]);});
-    else if(p.kind==='point')grow(p.x,p.y);
-    else if(p.kind==='text'){
-      var w=0;for(var i=0;i<p.str.length;i++)w+=p.str.charCodeAt(i)>255?1:0.62;
-      w*=p.h*p.widthFactor;
-      var lines=p.str.split('\n').length;
-      grow(p.x-w/2,p.y-p.h*lines);grow(p.x+w/2,p.y+p.h*lines);
-    }
+    p.bbox=cadPrimBBox(p);
+    p.cx=(p.bbox.minX+p.bbox.maxX)/2;
+    p.cy=(p.bbox.minY+p.bbox.maxY)/2;
   });
-  if(!(maxX>minX))maxX=minX+1;
-  if(!(maxY>minY))maxY=minY+1;
-  return {prims:ctx.prims,stats:ctx.stats,bounds:{minX:minX,minY:minY,maxX:maxX,maxY:maxY}};
+  var main=cadMainPrims(ctx.prims);
+  return {prims:ctx.prims,stats:ctx.stats,bounds:cadUnionBounds(ctx.prims),
+    fitBounds:cadUnionBounds(main),outlierCount:ctx.prims.length-main.length};
+}
+function cadFitBounds(cad,opts){
+  return (opts&&opts.fit==='all')||!cad.fitBounds?cad.bounds:cad.fitBounds;
 }
 function cadPaper(paper,orient,bounds){
   var base=paper==='a3'?{w:297,h:420,pw:841.89,ph:1190.55}:{w:210,h:297,pw:595.28,ph:841.89};
@@ -2443,18 +2640,22 @@ function cadPaper(paper,orient,bounds){
                   :{wMm:base.w,hMm:base.h,wPt:base.pw,hPt:base.ph,landscape:false};
 }
 function renderCad(canvas,cad,opts){
-  var paper=cadPaper(opts.paper,opts.orient,cad.bounds);
+  var bounds=cadFitBounds(cad,opts);
+  var paper=cadPaper(opts.paper,opts.orient,bounds);
   var W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   var pxPerMm=W/paper.wMm,margin=10*pxPerMm;
-  var bw=cad.bounds.maxX-cad.bounds.minX,bh=cad.bounds.maxY-cad.bounds.minY;
+  var bw=bounds.maxX-bounds.minX,bh=bounds.maxY-bounds.minY;
   var scale=Math.min((W-margin*2)/bw,(H-margin*2)/bh);
   var ox=(W-bw*scale)/2,oy=(H-bh*scale)/2;
-  function X(x){return ox+(x-cad.bounds.minX)*scale;}
-  function Y(y){return oy+(cad.bounds.maxY-y)*scale;}
+  function X(x){return ox+(x-bounds.minX)*scale;}
+  function Y(y){return oy+(bounds.maxY-y)*scale;}
+  var pad=Math.max(bw,bh)*0.02;
   var ordered=cad.prims.filter(function(p){return p.kind==='path'&&p.fill;})
     .concat(cad.prims.filter(function(p){return !(p.kind==='path'&&p.fill);}));
   ordered.forEach(function(p){
+    if(p.bbox&&(p.bbox.maxX<bounds.minX-pad||p.bbox.minX>bounds.maxX+pad||
+      p.bbox.maxY<bounds.minY-pad||p.bbox.minY>bounds.maxY+pad))return;
     if(p.kind==='point'){
       ctx.fillStyle=cadPrintColor(p.color,opts.bw);
       ctx.beginPath();ctx.arc(X(p.x),Y(p.y),Math.max(1.6,pxPerMm*0.35),0,7);ctx.fill();
@@ -2520,6 +2721,412 @@ function renderCad(canvas,cad,opts){
   });
   return paper;
 }
+/* ---------- CAD 矢量 PDF ----------
+   线、圆弧、多段线、填充、文字全部写成 PDF 矢量指令，放大任意倍数不糊，
+   不再是把渲染图塞进 PDF。纯英文数字用 Helvetica；含中文的文字用
+   STSong-Light + UniGB-UCS2-H（PDF 标准中文字体映射，阅读器用系统宋体
+   显示，不嵌入十几 MB 的字体文件，也不把图纸文字发到网上换子集字体）。 */
+function cadRgb01(color,bw){
+  var c=cadPrintColor(color,bw),m=/rgb\((\d+),(\d+),(\d+)\)/.exec(c||'');
+  if(!m)return [0,0,0];
+  return [(+m[1])/255,(+m[2])/255,(+m[3])/255];
+}
+function pdfNum(n){var v=Math.round(n*100)/100;return String(v===0?0:v);}
+var cadMeasureCtx=null;
+function cadTextWidthEm(str){
+  try{
+    if(typeof document!=='undefined'){
+      if(!cadMeasureCtx)cadMeasureCtx=document.createElement('canvas').getContext('2d');
+      cadMeasureCtx.font='500 100px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+      return cadMeasureCtx.measureText(str).width/100;
+    }
+  }catch(e){}
+  var w=0;
+  for(var i=0;i<str.length;i++)w+=str.charCodeAt(i)>255?1:0.55;
+  return w;
+}
+function cadTextLines(p,fsPt,scalePt){
+  var lines=[];
+  p.str.split('\n').forEach(function(seg){
+    if(p.wrapWidth>0&&seg){
+      var maxEm=(p.wrapWidth*scalePt)/(fsPt*Math.max(0.2,p.widthFactor||1));
+      if(cadTextWidthEm(seg)>maxEm){
+        var line='';
+        for(var i=0;i<seg.length;i++){
+          if(line&&cadTextWidthEm(line+seg[i])>maxEm){lines.push(line);line=seg[i];}
+          else line+=seg[i];
+        }
+        if(line)lines.push(line);
+        return;
+      }
+    }
+    lines.push(seg);
+  });
+  return lines;
+}
+function cadPdfTextRuns(line,embedded){
+  var ascii=true,i;
+  for(i=0;i<line.length;i++)if(line.charCodeAt(i)>=128){ascii=false;break;}
+  if(ascii)
+    return [{font:'/F1',widthEm:cadTextWidthEm(line),
+      show:'('+line.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')+') Tj'}];
+  if(embedded){
+    var chars=Array.from(line),runs=[],ok=true;
+    chars.forEach(function(ch){
+      var m=embedded.charMap[ch];
+      if(!m){ok=false;return;}
+      var last=runs[runs.length-1];
+      if(!last||last.fontIdx!==m.fontIdx){
+        last={fontIdx:m.fontIdx,font:'/FC'+m.fontIdx,widthEm:0,hex:''};
+        runs.push(last);
+      }
+      last.hex+=('0000'+m.gid.toString(16).toUpperCase()).slice(-4);
+      last.widthEm+=m.advEm;
+    });
+    if(ok&&runs.length){
+      runs.forEach(function(r){r.show='<'+r.hex+'> Tj';});
+      return runs;
+    }
+  }
+  var hex='';
+  for(i=0;i<line.length;i++)
+    hex+=('0000'+line.charCodeAt(i).toString(16).toUpperCase()).slice(-4);
+  return [{font:'/F2',widthEm:cadTextWidthEm(line),show:'<'+hex+'> Tj'}];
+}
+/* 中文字体子集嵌入：只下载图纸里用到的字所在的那几个字体分片
+   （每片几十 KB，来自 jsDelivr 上的 Noto Sans SC 开源字体），
+   在本机裁成子集嵌进 PDF，任何阅读器都能显示、能复制。
+   图纸文字不发到网上；下载失败（没网）时退回 STSong 系统宋体映射。 */
+var cadFontCssPromise=null,cadWoffCache={};
+function cadLoadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src=src;s.onload=res;s.onerror=function(){rej(new Error('字体组件没加载成功'));};
+    document.head.appendChild(s);
+  });
+}
+function cadCollectStream(stream){
+  return new Promise(function(res,rej){
+    var chunks=[],total=0;
+    stream.on('data',function(c){var u=new Uint8Array(c);chunks.push(u);total+=u.length;});
+    stream.on('end',function(){
+      var out=new Uint8Array(total),off=0;
+      chunks.forEach(function(u){out.set(u,off);off+=u.length;});
+      res(out);
+    });
+    stream.on('error',rej);
+  });
+}
+async function cadEmbeddedFonts(cad){
+  var need={};
+  cad.prims.forEach(function(p){
+    if(p.kind!=='text')return;
+    var hasNonAscii=false;
+    for(var i=0;i<p.str.length;i++)if(p.str.charCodeAt(i)>=128){hasNonAscii=true;break;}
+    if(!hasNonAscii)return;
+    Array.from(p.str).forEach(function(ch){if(ch!=='\n')need[ch]=1;});
+  });
+  var chars=Object.keys(need);
+  if(!chars.length)return null;
+  var g=typeof window!=='undefined'?window:globalThis;
+  if(!g.fontkit){
+    if(typeof document==='undefined')throw new Error('fontkit unavailable');
+    await cadLoadScript('https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js');
+  }
+  if(!g.fontkit)throw new Error('fontkit unavailable');
+  if(!cadFontCssPromise){
+    cadFontCssPromise=fetch('https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/index.css')
+      .then(function(r){if(!r.ok)throw new Error('字体目录下载失败');return r.text();})
+      .then(function(css){
+        var blocks=[],re=/url\(\.\/files\/([\w-]+\.woff)\)[^}]*?unicode-range:\s*([^;]+);/g,m;
+        while((m=re.exec(css))){
+          var ranges=m[2].split(',').map(function(r){
+            r=r.trim().toUpperCase().replace(/^U\+/,'');
+            var parts=r.split('-');
+            return [parseInt(parts[0],16),parseInt(parts[1]||parts[0],16)];
+          });
+          blocks.push({file:m[1],ranges:ranges});
+        }
+        if(!blocks.length)throw new Error('字体目录解析失败');
+        return blocks;
+      });
+    cadFontCssPromise.catch(function(){cadFontCssPromise=null;});
+  }
+  var blocks=await cadFontCssPromise;
+  var byFile={};
+  chars.forEach(function(ch){
+    var cp=ch.codePointAt(0);
+    for(var i=0;i<blocks.length;i++){
+      var hit=blocks[i].ranges.some(function(r){return cp>=r[0]&&cp<=r[1];});
+      if(hit){(byFile[blocks[i].file]=byFile[blocks[i].file]||[]).push(ch);return;}
+    }
+  });
+  var files=Object.keys(byFile);
+  if(!files.length)throw new Error('没有可嵌入的字体分片');
+  var fonts=[],charMap={};
+  await Promise.all(files.map(async function(file){
+   try{
+    if(!cadWoffCache[file]){
+      cadWoffCache[file]=fetch('https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/files/'+file)
+        .then(function(r){if(!r.ok)throw new Error('字体分片下载失败');return r.arrayBuffer();})
+        .then(function(b){return new Uint8Array(b);});
+      cadWoffCache[file].catch(function(){delete cadWoffCache[file];});
+    }
+    var bytes=await cadWoffCache[file];
+    var font=g.fontkit.create(bytes);
+    var subset=font.createSubset();
+    var entries=[],twinFont=null;
+    for(var chi=0;chi<byFile[file].length;chi++){
+      var ch=byFile[file][chi],glyph=null;
+      try{glyph=font.glyphForCodePoint(ch.codePointAt(0));}
+      catch(e){
+        /* 个别分片的 woff 版查字形会报错：用 woff2 孪生文件查编号，
+           再回 woff 版按编号取字形（woff2 版裁出的子集字形是空的） */
+        if(!twinFont){
+          var twinFile=file.replace(/\.woff$/,'.woff2');
+          var twinResp=await fetch('https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/files/'+twinFile);
+          if(!twinResp.ok)throw e;
+          twinFont=g.fontkit.create(new Uint8Array(await twinResp.arrayBuffer()));
+        }
+        glyph=font.getGlyph(twinFont.glyphForCodePoint(ch.codePointAt(0)).id);
+      }
+      if(!glyph||!glyph.id)continue;
+      var gid=subset.includeGlyph(glyph);
+      entries.push({ch:ch,gid:gid,advEm:glyph.advanceWidth/font.unitsPerEm});
+    }
+    if(!entries.length)return;
+    var subsetBytes=await cadCollectStream(subset.encodeStream());
+    var fontIdx=fonts.length;
+    fonts.push({bytes:subsetBytes,entries:entries,
+      bbox:font.bbox,ascent:font.ascent,descent:font.descent,
+      capHeight:font.capHeight,upem:font.unitsPerEm});
+    entries.forEach(function(en){
+      charMap[en.ch]={fontIdx:fontIdx,gid:en.gid,advEm:en.advEm};
+    });
+   }catch(e){/* 单个分片失败只影响含那些字的标注行，退回系统宋体 */}
+  }));
+  if(!fonts.length)throw new Error('字体子集生成失败');
+  return {fonts:fonts,charMap:charMap};
+}
+function buildCadContent(cad,opts,paper,embedded){
+  var bounds=cadFitBounds(cad,opts);
+  var bw=bounds.maxX-bounds.minX,bh=bounds.maxY-bounds.minY;
+  var marginPt=10*72/25.4;
+  var scalePt=Math.min((paper.wPt-marginPt*2)/bw,(paper.hPt-marginPt*2)/bh);
+  var ox=(paper.wPt-bw*scalePt)/2,oy=(paper.hPt-bh*scalePt)/2;
+  function X(x){return ox+(x-bounds.minX)*scalePt;}
+  function Y(y){return oy+(bounds.maxY-y)*scalePt;}
+  var ops=['1 1 1 rg 0 0 '+pdfNum(paper.wPt)+' '+pdfNum(paper.hPt)+' re f',
+           '0 0 '+pdfNum(paper.wPt)+' '+pdfNum(paper.hPt)+' re W n','1 J 1 j'];
+  var cur={stroke:'',fill:'',width:-1,dash:'',gs:''};
+  function setGs(name){if(cur.gs!==name){ops.push(name+' gs');cur.gs=name;}}
+  function setStroke(rgb){var s=pdfNum(rgb[0])+' '+pdfNum(rgb[1])+' '+pdfNum(rgb[2])+' RG';
+    if(cur.stroke!==s){ops.push(s);cur.stroke=s;}}
+  function setFill(rgb){var s=pdfNum(rgb[0])+' '+pdfNum(rgb[1])+' '+pdfNum(rgb[2])+' rg';
+    if(cur.fill!==s){ops.push(s);cur.fill=s;}}
+  function setWidth(w){w=Math.round(w*100)/100;
+    if(cur.width!==w){ops.push(pdfNum(w)+' w');cur.width=w;}}
+  function setDash(d){if(cur.dash!==d){ops.push(d);cur.dash=d;}}
+  var pad=Math.max(bw,bh)*0.02;
+  var ordered=cad.prims.filter(function(p){return p.kind==='path'&&p.fill;})
+    .concat(cad.prims.filter(function(p){return !(p.kind==='path'&&p.fill);}));
+  ordered.forEach(function(p){
+    if(p.bbox&&(p.bbox.maxX<bounds.minX-pad||p.bbox.minX>bounds.maxX+pad||
+      p.bbox.maxY<bounds.minY-pad||p.bbox.minY>bounds.maxY+pad))return;
+    if(p.kind==='point'){
+      setGs('/GSn');setFill(cadRgb01(p.color,opts.bw));
+      var cx=X(p.x),cy=Y(p.y),r=Math.max(1,0.35*72/25.4),k=r*0.5523;
+      ops.push(pdfNum(cx-r)+' '+pdfNum(cy)+' m '
+        +pdfNum(cx-r)+' '+pdfNum(cy+k)+' '+pdfNum(cx-k)+' '+pdfNum(cy+r)+' '+pdfNum(cx)+' '+pdfNum(cy+r)+' c '
+        +pdfNum(cx+k)+' '+pdfNum(cy+r)+' '+pdfNum(cx+r)+' '+pdfNum(cy+k)+' '+pdfNum(cx+r)+' '+pdfNum(cy)+' c '
+        +pdfNum(cx+r)+' '+pdfNum(cy-k)+' '+pdfNum(cx+k)+' '+pdfNum(cy-r)+' '+pdfNum(cx)+' '+pdfNum(cy-r)+' c '
+        +pdfNum(cx-k)+' '+pdfNum(cy-r)+' '+pdfNum(cx-r)+' '+pdfNum(cy-k)+' '+pdfNum(cx-r)+' '+pdfNum(cy)+' c f');
+      return;
+    }
+    if(p.kind==='text'){
+      var fs=p.h*scalePt*1.12;
+      if(fs<0.3)return;
+      var wf=p.widthFactor||1;
+      var lines=cadTextLines(p,fs,scalePt);
+      var lh=fs*1.5*(p.lineSpacing||1),firstDy;
+      if(p.va==='top')firstDy=0.85*fs;
+      else if(p.va==='middle')firstDy=-lh*(lines.length-1)/2+0.35*fs;
+      else if(p.va==='bottom')firstDy=-lh*(lines.length-1)-0.15*fs;
+      else firstDy=-lh*(lines.length-1);
+      var rot=(p.rot||0)*Math.PI/180,cosr=Math.cos(rot),sinr=Math.sin(rot);
+      setGs('/GSn');setFill(cadRgb01(p.color,opts.bw));
+      lines.forEach(function(line,i){
+        if(!line)return;
+        var runs=cadPdfTextRuns(line,embedded);
+        var totalEm=0;
+        runs.forEach(function(r){totalEm+=r.widthEm;});
+        var along=(p.align==='center'?-totalEm/2:(p.align==='right'?-totalEm:0))*fs*wf;
+        var dy=firstDy+i*lh;
+        runs.forEach(function(r){
+          var ex=X(p.x)+cosr*along+sinr*dy;
+          var ey=Y(p.y)+sinr*along-cosr*dy;
+          ops.push('BT '+r.font+' '+pdfNum(fs)+' Tf '+pdfNum(wf*100)+' Tz '
+            +pdfNum(cosr)+' '+pdfNum(sinr)+' '+pdfNum(-sinr)+' '+pdfNum(cosr)+' '
+            +pdfNum(ex)+' '+pdfNum(ey)+' Tm '+r.show+' ET');
+          along+=r.widthEm*fs*wf;
+        });
+      });
+      return;
+    }
+    var pts=[],last=null;
+    p.pts.forEach(function(q){
+      var px=X(q[0]),py=Y(q[1]);
+      if(last&&Math.hypot(px-last[0],py-last[1])<0.04)return;
+      pts.push([px,py]);last=[px,py];
+    });
+    if(p.closed&&pts.length>2){
+      var f0=pts[0],l0=pts[pts.length-1];
+      if(Math.hypot(f0[0]-l0[0],f0[1]-l0[1])<0.04)pts.pop();
+    }
+    if(pts.length<2)return;
+    var rgb=cadRgb01(p.color,opts.bw);
+    var path=pts.map(function(q,i){
+      return pdfNum(q[0])+' '+pdfNum(q[1])+(i===0?' m':' l');
+    }).join(' ')+(p.closed?' h':'');
+    if(p.fill){
+      setGs(p.fill==='hatch'?'/GSh':'/GSs');
+      setFill(opts.bw?[120/255,120/255,120/255]:rgb);
+    }else setGs('/GSn');
+    setStroke(rgb);
+    var lwPt=Math.max(0.3,(p.lwMm||0.25)*72/25.4*opts.lineFactor);
+    if(p.widthUnits)lwPt=Math.max(lwPt,Math.min(p.widthUnits*scalePt,paper.hPt*0.05));
+    setWidth(lwPt);
+    if(p.dash){
+      var pattern;
+      if(p.dash.px)pattern=p.dash.px.map(function(n){return n/4*72/25.4;});
+      else{
+        pattern=p.dash.units.map(function(n){return Math.abs(n)*scalePt;});
+        var mx=Math.max.apply(null,pattern);
+        if(mx<0.72){var kk=1.7/(mx||1);pattern=pattern.map(function(n){return n*kk;});}
+        pattern=pattern.map(function(n){return Math.min(60,Math.max(0.4,n));});
+      }
+      setDash('['+pattern.map(pdfNum).join(' ')+'] 0 d');
+    }else setDash('[] 0 d');
+    ops.push(path+(p.fill?' B':' S'));
+  });
+  return ops.join('\n');
+}
+async function deflateBytes(bytes){
+  if(typeof CompressionStream==='undefined')return null;
+  try{
+    var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }catch(e){return null;}
+}
+async function buildCadPdfBlob(cad,opts,title){
+  var paper=cadPaper(opts.paper,opts.orient,cadFitBounds(cad,opts));
+  var embedded=null,fontNote='';
+  try{embedded=await cadEmbeddedFonts(cad);}catch(e){embedded=null;}
+  var hasNonAscii=cad.prims.some(function(p){
+    if(p.kind!=='text')return false;
+    for(var i=0;i<p.str.length;i++)if(p.str.charCodeAt(i)>=128)return true;
+    return false;
+  });
+  if(embedded)fontNote='中文标注已嵌入字体子集，任何阅读器都能显示、能复制。';
+  else if(hasNonAscii)fontNote='这次没能下载字体子集（可能没网），中文改用系统宋体显示，常见阅读器能正常打开；联网后再转一次可嵌入字体。';
+  var content=new TextEncoder().encode(buildCadContent(cad,opts,paper,embedded));
+  var titleHex='FEFF';
+  String(title||'CAD图纸').split('').forEach(function(ch){
+    titleHex+=('0000'+ch.charCodeAt(0).toString(16).toUpperCase()).slice(-4);
+  });
+  var objs={},streams={},nextObj=13;
+  function alloc(){return nextObj++;}
+  var fontRes='/F1 5 0 R /F2 6 0 R';
+  if(embedded){
+    for(var fi=0;fi<embedded.fonts.length;fi++){
+      var f=embedded.fonts[fi];
+      var type0=alloc(),cidFont=alloc(),descriptor=alloc(),fontFile=alloc(),toUnicode=alloc();
+      fontRes+=' /FC'+fi+' '+type0+' 0 R';
+      var tag='FC'+fi+'AB+NotoSansSC';
+      var scale1000=1000/(f.upem||1000);
+      var bb=f.bbox||{minX:0,minY:-200,maxX:1000,maxY:900};
+      var widths=f.entries.map(function(en){
+        return en.gid+' ['+Math.round(en.advEm*1000)+']';
+      }).join(' ');
+      objs[type0]='<< /Type /Font /Subtype /Type0 /BaseFont /'+tag+' /Encoding /Identity-H '
+        +'/DescendantFonts ['+cidFont+' 0 R] /ToUnicode '+toUnicode+' 0 R >>';
+      objs[cidFont]='<< /Type /Font /Subtype /CIDFontType2 /BaseFont /'+tag+' '
+        +'/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> '
+        +'/FontDescriptor '+descriptor+' 0 R /DW 1000 /W ['+widths+'] /CIDToGIDMap /Identity >>';
+      objs[descriptor]='<< /Type /FontDescriptor /FontName /'+tag+' /Flags 4 '
+        +'/FontBBox ['+Math.round(bb.minX*scale1000)+' '+Math.round(bb.minY*scale1000)+' '
+        +Math.round(bb.maxX*scale1000)+' '+Math.round(bb.maxY*scale1000)+'] /ItalicAngle 0 '
+        +'/Ascent '+Math.round((f.ascent||880)*scale1000)+' /Descent '+Math.round((f.descent||-120)*scale1000)+' '
+        +'/CapHeight '+Math.round((f.capHeight||700)*scale1000)+' /StemV 80 '
+        +'/FontFile2 '+fontFile+' 0 R >>';
+      streams[fontFile]={bytes:f.bytes,extra:'/Length1 '+f.bytes.length};
+      var cmap='/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n'
+        +'/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'
+        +'/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n'
+        +'1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n';
+      for(var ci=0;ci<f.entries.length;ci+=100){
+        var part=f.entries.slice(ci,ci+100);
+        cmap+=part.length+' beginbfchar\n'+part.map(function(en){
+          var uni='';
+          for(var ui=0;ui<en.ch.length;ui++)
+            uni+=('0000'+en.ch.charCodeAt(ui).toString(16).toUpperCase()).slice(-4);
+          return '<'+('0000'+en.gid.toString(16).toUpperCase()).slice(-4)+'> <'+uni+'>';
+        }).join('\n')+'\nendbfchar\n';
+      }
+      cmap+='endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend';
+      streams[toUnicode]={bytes:new TextEncoder().encode(cmap),extra:''};
+    }
+  }
+  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pdfNum(paper.wPt)+' '+pdfNum(paper.hPt)+'] '
+    +'/Resources << /Font << '+fontRes+' >> '
+    +'/ExtGState << /GSn 9 0 R /GSh 10 0 R /GSs 11 0 R >> /ProcSet [/PDF /Text] >> '
+    +'/Contents 4 0 R >>';
+  streams[4]={bytes:content,extra:''};
+  objs[5]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[6]='<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H '
+    +'/DescendantFonts [7 0 R] >>';
+  objs[7]='<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light '
+    +'/CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> '
+    +'/FontDescriptor 8 0 R /DW 1000 >>';
+  objs[8]='<< /Type /FontDescriptor /FontName /STSong-Light /Flags 6 '
+    +'/FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 880 /Descent -120 '
+    +'/CapHeight 700 /StemV 80 >>';
+  objs[9]='<< /Type /ExtGState /ca 1 /CA 1 >>';
+  objs[10]='<< /Type /ExtGState /ca 0.32 /CA 1 >>';
+  objs[11]='<< /Type /ExtGState /ca 0.9 /CA 1 >>';
+  objs[12]='<< /Title <'+titleHex+'> /Creator (Local Toolbox CAD to PDF) /Producer (Local Toolbox Vector PDF) >>';
+  var maxObj=nextObj-1;
+  for(var sn in streams){
+    var packedStream=await deflateBytes(streams[sn].bytes);
+    streams[sn].packed=packedStream;
+    streams[sn].out=packedStream||streams[sn].bytes;
+  }
+  var enc=new TextEncoder(),chunks=[],len=0,offsets={};
+  function push(bytes){chunks.push(bytes);len+=bytes.length;}
+  function pushStr(s){push(enc.encode(s));}
+  pushStr('%PDF-1.4\n');
+  push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  for(var n=1;n<=maxObj;n++){
+    offsets[n]=len;
+    pushStr(n+' 0 obj\n');
+    if(streams[n]){
+      pushStr('<< /Length '+streams[n].out.length
+        +(streams[n].packed?' /Filter /FlateDecode':'')
+        +(streams[n].extra?' '+streams[n].extra:'')+' >>\nstream\n');
+      push(streams[n].out);
+      pushStr('\nendstream\n');
+    }else pushStr(objs[n]+'\n');
+    pushStr('endobj\n');
+  }
+  var xrefAt=len;
+  var xref='xref\n0 '+(maxObj+1)+'\n0000000000 65535 f \n';
+  for(var m=1;m<=maxObj;m++)xref+=('0000000000'+offsets[m]).slice(-10)+' 00000 n \n';
+  xref+='trailer\n<< /Size '+(maxObj+1)+' /Root 1 0 R /Info 12 0 R >>\nstartxref\n'+xrefAt+'\n%%EOF';
+  pushStr(xref);
+  return {blob:new Blob(chunks,{type:'application/pdf'}),paper:paper,fontNote:fontNote,embedded:!!embedded};
+}
 async function readCadFile(file){
   var buf=await file.arrayBuffer(),bytes=new Uint8Array(buf);
   var head='';
@@ -2529,19 +3136,22 @@ async function readCadFile(file){
   }
   if(head.indexOf('AutoCAD Binary DXF')===0)
     throw new Error('这是二进制 DXF，浏览器读不了。请在 CAD 里另存时选 ASCII DXF（普通 DXF）再转');
-  var sniff='';
-  try{sniff=new TextDecoder('windows-1252').decode(bytes.slice(0,300000));}catch(e){}
-  var gbk=/ANSI_936|GB2312|GBK/i.test(sniff),text='';
-  try{text=new TextDecoder(gbk?'gbk':'utf-8').decode(bytes);}
-  catch(e){text=new TextDecoder('utf-8').decode(bytes);}
-  if(!gbk){
-    var repl=(text.match(/�/g)||[]).length;
-    if(repl>20){
-      try{
-        var alt=new TextDecoder('gbk').decode(bytes);
-        if((alt.match(/�/g)||[]).length<repl)text=alt;
-      }catch(e){}
-    }
+  /* 编码判断不能只看文件头：有些软件导出的 DXF 头里写着 ANSI_936，
+     实际文字却是 UTF-8，按 GBK 解会满屏乱码。先严格试 UTF-8——
+     真 GBK 的中文字节几乎不可能整篇都通过严格 UTF-8 校验，
+     校验失败再按 GBK 解。 */
+  var text='';
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+  catch(e){
+    try{text=new TextDecoder('gbk').decode(bytes);}
+    catch(e2){text=new TextDecoder('utf-8').decode(bytes);}
+  }
+  var repl=(text.match(/�/g)||[]).length;
+  if(repl>20){
+    try{
+      var alt=new TextDecoder('gbk').decode(bytes);
+      if((alt.match(/�/g)||[]).length<repl)text=alt;
+    }catch(e){}
   }
   return text;
 }
@@ -2560,23 +3170,25 @@ function toolFmtCad(){
     +'<div id="preview-area" class="hidden" style="margin-top:12px"><div class="canvas-wrap" style="background:#fff;border:.5px solid var(--sep)"><canvas id="cad-preview" style="width:100%;height:auto;display:block"></canvas></div></div>'
     +'<div class="field"><label>纸张</label>'+segHtml('paper',[['a4','A4'],['a3','A3']],'a3')+'</div>'
     +'<div class="field"><label>方向</label>'+segHtml('orient',[['auto','自动'],['landscape','横向'],['portrait','纵向']],'auto')+'</div>'
+    +'<div class="field"><label>适配范围</label>'+segHtml('fitmode',[['main','主体图纸铺满'],['all','全部图元']],'main')+'</div>'
     +'<div class="field"><label>颜色</label>'+segHtml('colormode',[['color','彩色（白底）'],['bw','黑白打印']],'color')+'</div>'
     +'<div class="field"><label>线条粗细：<span id="lw-label">100%</span></label><input type="range" id="lw" min="50" max="220" value="100"></div>'
     +'<button class="primary" id="go">转成 PDF</button>'
-    +'<button class="secondary" id="go-png">同时下载 PNG 图片</button>'
+    +'<button class="secondary" id="go-png">同时生成 PNG 图片</button>'
     +'<div class="note" id="dwg-help" style="margin-top:14px;line-height:1.75">'+dwgSteps+'</div>'
-    +'<p class="note">如实说明：PDF 按 300dpi 高清渲染生成，放大看线条和中文标注都清楚，但不是矢量、文字不能复制。填充图案以半透明色块代替（不还原斜线图案），样条曲线为近似拟合；外部参照、三维实体、图片、纸空间布局可能缺失，关闭/冻结图层按 CAD 习惯不画。黄色等浅色线在白底上会自动压深，免得看不见。</p></div>';
+    +'<p class="note"><b>矢量 PDF，放大不糊：</b>线条、圆弧、填充和文字都按坐标画进 PDF，不是把图片塞进去，在手机上放大多少倍边缘都是锐利的，标注文字也能选中复制。文件大小看图纸图元多少，几十 KB 到几 MB 都正常，小不代表内容丢了。主体图纸会自动铺满页面（留边距），离主体极远的零散图元默认不占页面，选「全部图元」可把它们也算进来。</p>'
+    +'<p class="note">如实说明：中文标注会把图纸里用到的字做成字体子集嵌进 PDF，任何阅读器都能显示、能复制；第一次转换要联网下载字体子集和组件（只下载工具和字体，不上传图纸），没网时自动改用系统宋体显示。填充图案以半透明色块代替（不还原斜线图案），样条曲线为近似拟合；外部参照、三维实体、图片、纸空间布局可能缺失，关闭/冻结图层按 CAD 习惯不画。黄色等浅色线在白底上会自动压深，免得看不见。「同时生成 PNG 图片」那张是图片，放大久了会糊，要清楚请用 PDF。</p></div>';
   function opts(){
-    return {paper:getPaper(),orient:getOrient(),bw:getColor()==='bw',lineFactor:+$('#lw').value/100};
+    return {paper:getPaper(),orient:getOrient(),fit:getFit(),bw:getColor()==='bw',lineFactor:+$('#lw').value/100};
   }
   function drawPreview(){
     if(!session.cad)return;
-    var o=opts(),paper=cadPaper(o.paper,o.orient,session.cad.bounds);
+    var o=opts(),paper=cadPaper(o.paper,o.orient,cadFitBounds(session.cad,o));
     var canvas=$('#cad-preview');
     canvas.width=1500;canvas.height=Math.round(1500*paper.hMm/paper.wMm);
     renderCad(canvas,session.cad,o);
   }
-  var getPaper=bindSeg('paper',drawPreview),getOrient=bindSeg('orient',drawPreview),getColor=bindSeg('colormode',drawPreview);
+  var getPaper=bindSeg('paper',drawPreview),getOrient=bindSeg('orient',drawPreview),getFit=bindSeg('fitmode',drawPreview),getColor=bindSeg('colormode',drawPreview);
   $('#lw').oninput=function(){$('#lw-label').textContent=this.value+'%';drawPreview();};
   bindUpload('up',async function(fs){
     var f=fs[0];session.file=f;session.cad=null;
@@ -2594,7 +3206,7 @@ function toolFmtCad(){
       await new Promise(function(r){setTimeout(r,30);});
       var dxf=parseDxf(text);
       session.cad=expandCad(dxf);
-      var b=session.cad.bounds,st=session.cad.stats;
+      var b=session.cad.fitBounds,st=session.cad.stats;
       var unitName={1:'英寸',2:'英尺',4:'毫米',5:'厘米',6:'米'}[dxf.header.insunits]||'图纸单位';
       var skipped=Object.keys(st.skipped).map(function(k){return k+'×'+st.skipped[k];});
       var warns=[];
@@ -2606,7 +3218,8 @@ function toolFmtCad(){
       $('#info').innerHTML='<div class="status"><b style="color:var(--text)">'+escHtml(f.name)+'</b> · '+fmtSize(f.size)
         +'<br>图层 '+dxf.layerCount+' 个 · 画出图元 '+st.drawn+' 个'
         +(skipped.length?'<br>没画的：'+escHtml(skipped.join('、')):'')
-        +'<br>图纸范围 '+(b.maxX-b.minX).toFixed(1)+' × '+(b.maxY-b.minY).toFixed(1)+' '+unitName
+        +'<br>主体图纸范围 '+(b.maxX-b.minX).toFixed(1)+' × '+(b.maxY-b.minY).toFixed(1)+' '+unitName+'，将铺满页面'
+        +(session.cad.outlierCount?'<br>另有离主体极远的零散图元 '+session.cad.outlierCount+' 个，默认不占页面（不然主体会被缩成一小块）；要包含它们，选「全部图元」':'')
         +(warns.length?'<br>'+escHtml(warns.join('；')):'')
         +'<br>下面是预览，选好纸张和颜色再点转换。</div>';
       $('#preview-area').classList.remove('hidden');
@@ -2622,7 +3235,7 @@ function toolFmtCad(){
     }
   });
   async function renderFull(){
-    var o=opts(),paper=cadPaper(o.paper,o.orient,session.cad.bounds);
+    var o=opts(),paper=cadPaper(o.paper,o.orient,cadFitBounds(session.cad,o));
     var canvas=makeCanvas(Math.round(paper.wMm/25.4*300),Math.round(paper.hMm/25.4*300));
     renderCad(canvas,session.cad,o);
     var png=await canvasBlob(canvas,'image/png');
@@ -2630,22 +3243,19 @@ function toolFmtCad(){
   }
   $('#go').onclick=async function(){
     if(!session.cad){toast('先选 DXF 图纸（DWG 要先另存 DXF）');return;}
-    busy(this,true,'生成中…');setStatus('正在按 300dpi 渲染并生成 PDF…',0.5);
+    busy(this,true,'生成中…');setStatus('正在生成矢量 PDF…',0.5);
     try{
-      needLib('PDF 工具','PDFLib');
-      var r=await renderFull();
-      var doc=await PDFLib.PDFDocument.create();
-      var emb=await doc.embedPng(await r.png.arrayBuffer());
-      var page=doc.addPage([r.paper.wPt,r.paper.hPt]);
-      page.drawImage(emb,{x:0,y:0,width:r.paper.wPt,height:r.paper.hPt});
-      var blob=new Blob([await doc.save()],{type:'application/pdf'});
-      var o=addOutput(baseName(session.file.name)+'.pdf',blob);
+      await new Promise(function(r){setTimeout(r,30);});
+      var r=await buildCadPdfBlob(session.cad,opts(),baseName(session.file.name));
+      var o=addOutput(baseName(session.file.name)+'.pdf',r.blob);
       setStatus('');
-      showResult('<img class="preview-img" src="'+URL.createObjectURL(r.png)+'" alt="图纸预览" style="margin-bottom:12px;border:.5px solid var(--sep)">'
-        +'<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+' · '+(getPaper().toUpperCase())+(r.paper.landscape?' 横向':' 纵向')+'</div>'
-        +'<button class="primary" id="dl-btn">下载 PDF</button>'
-        +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
-      $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+      var thumb='';
+      try{thumb=$('#cad-preview').toDataURL('image/png');}catch(e){}
+      showResult((thumb?'<img class="preview-img" src="'+thumb+'" alt="图纸预览" style="margin-bottom:12px;border:.5px solid var(--sep)">':'')
+        +'<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+' · '+(getPaper().toUpperCase())+(r.paper.landscape?' 横向':' 纵向')+' · 矢量 PDF'
+        +'<br>线条和文字都是矢量，放大任意倍数不糊。上面只是预览小图，保存下来的 PDF 本身是清楚的。'+(r.fontNote?'<br>'+escHtml(r.fontNote):'')+'</div>'
+        +downloadButtonsHtml('保存 PDF 到手机'));
+      bindDownloadButtons(o);
     }catch(e){setStatus('');toast(e.message||'转换失败');}
     busy(this,false);
   };

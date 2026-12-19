@@ -2,7 +2,7 @@
 
 本项目（本地工具箱）自有代码以 MIT License 开源。页面运行时通过公共 CDN（jsDelivr / cdnjs）加载以下第三方开源库，均未修改、未打包进本仓库。它们保留各自的许可证，不受本项目 MIT 许可证覆盖。
 
-核查日期：2026-12-19。
+核查日期：2026-12-19（中午矢量版新增 fontkit 与 Noto Sans SC 两项）。
 
 | 库 | 版本 | 用途 | 许可证 | 可商用/再分发 |
 |---|---|---|---|---|
@@ -17,6 +17,8 @@
 | JSZip | 3.10.1 | docx 等 ZIP 结构打包生成 | MIT 或 GPL-3.0 双许可，本项目选用 MIT | 是（按 MIT 条款） |
 | lamejs | 1.2.1 | 音频转 MP3 编码 | **LGPL-3.0** | 可商用，但有弱著佐权条件，见下 |
 | heic2any | 0.0.4 | HEIC 照片解码（按需动态加载） | 包装层 MIT，**内含 libheif / libde265 为 LGPL-3.0** | 可商用，但有弱著佐权条件，见下 |
+| @pdf-lib/fontkit | 1.1.1 | CAD 转 PDF 时生成中文字体子集并嵌入（按需动态加载） | MIT | 是，保留版权声明即可 |
+| Noto Sans SC（经 @fontsource/noto-sans-sc 分发） | 5.2.5 | CAD 中文标注的字体子集来源，首次转换按需下载字体分片 | SIL Open Font License 1.1（OFL-1.1） | 是，可商用与再分发，须保留许可证与版权声明，字体本身不得单独出售 |
 
 ## LGPL 组件说明（lamejs、libheif）
 
