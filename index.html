@@ -1,0 +1,2669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>工具箱</title>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#fff; --card2:#f2f2f7; --text:#000; --sub:#8a8a8e; --sub2:#6d6d72;
+  --blue:#007aff; --sep:rgba(60,60,67,.12); --search:#e3e3e8; --nav:rgba(255,255,255,.82);
+  --nav-active:rgba(0,122,255,.13); --shadow:0 1px 2px rgba(0,0,0,.04);
+  --danger:#ff3b30; --green:#34c759;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--text:#fff;--sub:#98989f;--sub2:#aeaeb2;
+  --blue:#0a84ff;--sep:rgba(84,84,88,.4);--search:#1c1c1e;--nav:rgba(28,28,30,.85);--nav-active:rgba(10,132,255,.22);--shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+input,select,textarea{font:inherit;color:var(--text)}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 8px}
+.large-title{font-size:34px;font-weight:800;letter-spacing:.2px;margin:14px 2px 14px}
+.search{display:flex;align-items:center;gap:8px;background:var(--search);border-radius:14px;padding:0 14px;height:48px;color:var(--sub)}
+.search svg{flex:none}
+.search input{flex:1;border:0;outline:0;background:none;font-size:17px;min-width:0}
+.search input::placeholder{color:var(--sub)}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:18px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow);font-size:14px;line-height:1.55;color:var(--sub2)}
+.privacy b{color:var(--text)}
+.privacy .dot{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(52,199,89,.16);color:var(--green);display:grid;place-items:center}
+.section-title{font-size:22px;font-weight:800;margin:26px 2px 12px}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 6px 14px}
+.tool-mini{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 2px;border-radius:16px;font-size:15px;font-weight:500}
+.tool-mini:active,.tool-cell:active,.wide-tool:active{opacity:.55}
+.icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none}
+.icon svg{width:30px;height:30px}
+.icon.sm{width:50px;height:50px;border-radius:14px}
+.icon.sm svg{width:26px;height:26px}
+.wide-tool{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-top:14px}
+.wide-tool .t{font-size:19px;font-weight:700}
+.wide-tool .d{font-size:14px;color:var(--sub);margin-top:3px}
+.wide-tool .chev{margin-left:auto;color:var(--sub);font-size:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.grid3 .card{padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.grid3 .plain-icon{height:42px;display:grid;place-items:center}
+.grid3 .plain-icon svg{width:36px;height:36px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tool-cell{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 14px;min-width:0}
+.tool-cell .t{font-size:17px;font-weight:700;white-space:nowrap}
+.tool-cell .d{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.35}
+.tool-cell>span:last-child{min-width:0}
+@media(max-width:430px){.tool-cell{gap:9px;padding:14px 10px}.tool-cell .t{font-size:16px}.icon.sm{width:44px;height:44px;border-radius:12px}.grid4 .icon{width:54px;height:54px}.tool-mini{font-size:14px}}
+.no-result{display:none;text-align:center;color:var(--sub);padding:40px 0;font-size:16px}
+/* bottom nav */
+.bottom-nav{position:fixed;left:12px;right:12px;z-index:50;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--nav);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:.5px solid var(--sep);border-radius:999px;padding:6px;box-shadow:0 10px 34px rgba(0,0,0,.16)}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;font-size:11px;font-weight:600;color:var(--text);padding:5px 0 4px;min-height:52px}
+.bottom-nav button svg{width:25px;height:25px}
+.bottom-nav button.active{color:var(--blue);background:var(--nav-active)}
+/* detail */
+.back{display:inline-flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;padding:6px 8px 6px 0}
+.detail-title{font-size:30px;font-weight:800;margin:4px 0 6px}
+.detail-desc{color:var(--sub2);font-size:15px;line-height:1.6;margin:0 0 16px}
+.panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:17px}
+.upload{width:100%;border:1.6px dashed rgba(0,122,255,.45);background:rgba(0,122,255,.06);border-radius:18px;padding:26px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:17px}
+.upload small{color:var(--sub);font-weight:400;font-size:13px;line-height:1.5;text-align:center}
+.upload svg{width:38px;height:38px}
+.field{margin:12px 0}
+.field label{display:block;font-size:14px;color:var(--sub2);margin-bottom:7px;font-weight:600}
+.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;background:var(--card2);border:0;border-radius:12px;padding:12px 14px;font-size:16px;outline:none}
+.field textarea{min-height:180px;line-height:1.6;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--blue);height:36px}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border-radius:9px;font-size:15px;font-weight:600;color:var(--sub2);padding:8px 6px;min-height:40px;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.primary{width:100%;background:var(--blue);color:#fff;font-size:17px;font-weight:700;border-radius:16px;padding:15px;margin-top:6px}
+.primary:disabled{opacity:.45}
+.secondary{width:100%;background:rgba(0,122,255,.12);color:var(--blue);font-size:16px;font-weight:700;border-radius:16px;padding:13px;margin-top:10px}
+.ghost-btn{background:var(--card2);border-radius:12px;padding:9px 14px;font-weight:600;font-size:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.file-list{display:flex;flex-direction:column}
+.file-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--sep)}
+.file-item:last-child{border-bottom:0}
+.file-item img{width:46px;height:46px;object-fit:cover;border-radius:10px;background:var(--card2);flex:none}
+.file-item .meta{flex:1;min-width:0}
+.file-item .name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-item .size{font-size:13px;color:var(--sub);margin-top:2px}
+.mini-btn{width:38px;height:38px;min-height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:17px;flex:none}
+.mini-btn.del{color:var(--danger)}
+.preview-img{max-width:100%;border-radius:14px;display:block;margin:0 auto;background:#fff}
+.canvas-wrap{background:repeating-conic-gradient(#d9d9de 0 25%,#f4f4f6 0 50%) 0 0/18px 18px;border-radius:14px;overflow:hidden;text-align:center}
+@media(prefers-color-scheme:dark){.canvas-wrap{background:repeating-conic-gradient(#2c2c2e 0 25%,#1c1c1e 0 50%) 0 0/18px 18px}}
+.canvas-wrap canvas{max-width:100%;height:auto;display:block;margin:0 auto;touch-action:none}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--sep);padding:0}
+.swatch.on{outline:3px solid var(--blue);outline-offset:2px}
+.progress{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:12px 0 6px;display:none}
+.progress i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .25s}
+.status{font-size:14px;color:var(--sub2);line-height:1.6;min-height:22px}
+.result{display:none}
+.result.show{display:block}
+.result .ok{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;margin-bottom:12px}
+.result .ok .badge{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.thumb-grid figure{margin:0;background:var(--card2);border-radius:14px;padding:8px;text-align:center}
+.thumb-grid img{width:100%;border-radius:8px;background:#fff}
+.thumb-grid figcaption{font-size:13px;color:var(--sub2);margin:7px 0}
+.thumb-grid button{color:var(--blue);font-weight:700;font-size:14px;padding:6px 10px}
+.empty{text-align:center;color:var(--sub);padding:52px 20px;line-height:1.7}
+.empty svg{width:52px;height:52px;opacity:.5}
+.list-card{background:var(--card);border-radius:22px;padding:6px 16px;box-shadow:var(--shadow)}
+.set-row{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:.5px solid var(--sep);font-size:16px;width:100%;text-align:left}
+.set-row:last-child{border-bottom:0}
+.set-row .sub{font-size:13px;color:var(--sub);margin-top:2px;line-height:1.45}
+.set-row .grow{flex:1}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(30,30,32,.92);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.note{font-size:13px;color:var(--sub);line-height:1.6;margin-top:10px}
+.two-slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{border:1.6px dashed rgba(0,122,255,.45);background:rgba(0,122,255,.05);border-radius:16px;padding:14px 8px;text-align:center;color:var(--blue);font-weight:700;width:100%}
+.slot img{width:100%;height:150px;object-fit:contain;border-radius:10px;background:#fff;margin-bottom:8px}
+.slot small{display:block;color:var(--sub);font-weight:400;margin-top:4px}
+.preview-box{background:var(--card2);border-radius:14px;padding:14px;max-height:420px;overflow:auto;font-size:15px;line-height:1.65;word-break:break-word}
+.preview-box table{border-collapse:collapse;font-size:13px}
+.preview-box td,.preview-box th{border:1px solid var(--sep);padding:5px 8px;white-space:nowrap}
+.preview-box img{max-width:100%}
+audio{width:100%;margin-top:10px}
+@media(min-width:700px){.wrap{padding:26px 22px 8px}.large-title{font-size:38px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <!-- 首页 -->
+  <section id="view-home" class="view hidden">
+    <h1 class="large-title">首页</h1>
+    <div class="privacy"><span class="dot" data-icon="shield"></span><div><b>文件只在你的手机里处理。</b><br>拍照、PDF、证件照都不上传服务器，关掉页面就没了，成品记得下载保存。</div></div>
+    <h2 class="section-title">常用工具</h2>
+    <div class="card grid4" id="home-quick"></div>
+    <h2 class="section-title">最近生成</h2>
+    <div id="home-recent"></div>
+  </section>
+
+  <!-- 文件 -->
+  <section id="view-files" class="view hidden">
+    <h1 class="large-title">文件</h1>
+    <p class="detail-desc">这里是本次打开页面后生成的文件，关掉页面就会清空。重要成品请下载到手机里保存。</p>
+    <div id="files-list"></div>
+  </section>
+
+  <!-- 工具箱 -->
+  <section id="view-toolbox" class="view">
+    <h1 class="large-title">工具箱</h1>
+    <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="搜索工具" autocomplete="off"></label>
+    <div class="privacy"><span class="dot" data-icon="shield"></span><div><b>全部本地处理，不上传。</b>选好的照片和 PDF 只在这台设备上加工，成品直接下载。</div></div>
+    <div id="tool-sections"></div>
+    <div class="no-result" id="no-result">没找到这个工具，换个词试试</div>
+  </section>
+
+  <!-- 设置 -->
+  <section id="view-settings" class="view hidden">
+    <h1 class="large-title">设置</h1>
+    <div class="list-card">
+      <div class="set-row"><div class="grow">默认图片质量<div class="sub">转 PDF、拼接、压缩时用的清晰度：<span id="quality-label">90%</span></div>
+        <input type="range" id="quality" min="50" max="98" value="90" aria-label="默认图片质量"></div></div>
+      <button class="set-row" id="clear-outputs"><span class="grow">清除生成记录<div class="sub">清掉“文件”里本次生成的文件列表</div></span><span style="color:var(--sub)">›</span></button>
+    </div>
+    <h2 class="section-title">关于</h2>
+    <div class="list-card">
+      <div class="set-row"><div class="grow">本地处理<div class="sub">照片和 PDF 不离开你的设备。提取文字第一次使用要下载中文识别包（只下载工具，不上传你的图片），之后识别也在本地完成。</div></div></div>
+      <div class="set-row"><div class="grow">证件照说明<div class="sub">简版排版不自动抠图换底：背景色填在照片四周。想要干净底色，先用纯色墙面自拍再选接近的底色。</div></div></div>
+      <div class="set-row"><div class="grow">格式转换说明<div class="sub">图片（含 HEIC 尝试解码）、PDF、Word(docx)、Excel、PPT(pptx 简版)、文本、音频、视频都在本机转。老式 .doc/.ppt/.xls 复杂排版、加密文件可能失败；视频和 M4A/OGG 音频是实时转录，时长多久转多久。第一次用部分转换要联网加载组件（只下工具，不上传文件）。CAD 图纸只转 DXF，DWG 是闭源二进制格式，需先在 CAD 软件里另存为 DXF 再转；填充图案以半透明色块代替，外部参照、三维实体可能缺失。</div></div></div>
+      <div class="set-row"><div class="grow">压缩 PDF 说明<div class="sub">把每一页重新编码成图片再合成，文件变小，但文字不能再复制选中。原件请自己留好。</div></div></div>
+    </div>
+  </section>
+
+  <!-- 工具详情 -->
+  <section id="view-tool" class="view hidden"></section>
+</main>
+
+<nav class="bottom-nav" aria-label="底部导航">
+  <button data-nav="home"><span data-icon="home"></span>首页</button>
+  <button data-nav="files"><span data-icon="folder"></span>文件</button>
+  <button data-nav="scan"><span data-icon="scan"></span>扫描</button>
+  <button data-nav="toolbox" class="active"><span data-icon="box"></span>工具箱</button>
+  <button data-nav="settings"><span data-icon="gear"></span>设置</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- 图标 ---------- */
+var ICONS={
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+shield:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>',
+image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3 3 3-3 5 5"/>',
+idcard:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.8 1.6-2.6 3-2.6s2.4.8 3 2.6M14 9.5h4M14 13h4"/>',
+file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+person:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="10.5" r="2.6"/><path d="M6.5 18c.9-2.6 2.8-3.8 5.5-3.8s4.6 1.2 5.5 3.8"/>',
+layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+mosaic:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7" fill="currentColor" stroke="none"/><rect x="4" y="13" width="7" height="7" fill="currentColor" stroke="none"/><rect x="13" y="13" width="7" height="7"/>',
+pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/>',
+text:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 9h8M8 12.5h8M8 16h5"/>',
+images:'<rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/><circle cx="11" cy="12" r="1.6"/><path d="m8 19 4-4 2.5 2.5L17 15l3 3"/>',
+extract:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M12 10v6"/>',
+drop:'<path d="M12 3.5c3.2 4 6 7.3 6 10.3a6 6 0 1 1-12 0C6 10.8 8.8 7.5 12 3.5z"/>',
+compress:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path d="m4 4 6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/>',
+sign:'<path d="M3 17c3-7 5-9 6-9 2 0-1 8 1 8 1.4 0 3-6 5-6 1.6 0 1 4 3 4h3"/><path d="M3 21h18"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+home:'<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>',
+folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',
+box:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+upload:'<path d="M12 16V5M7 9.5 12 4.5l5 5"/><path d="M4 19h16"/>',
+check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+download:'<path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+convert:'<path d="M4 7h13M13 3l4 4-4 4"/><path d="M20 17H7M11 13l-4 4 4 4"/>',
+table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16M15.5 4v16"/>',
+music:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
+doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21l4-2 4 2M7 12l3-3 2 2 4-4"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+draft:'<path d="M4 20 20 4v16z"/><path d="M4 20h16"/><circle cx="14" cy="14" r="2.6"/><path d="M8.5 16.5h.01M11 13h.01M13.5 9.5h.01"/>'
+};
+function icon(name,size){return '<svg width="'+(size||24)+'" height="'+(size||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';}
+document.querySelectorAll('[data-icon]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-icon'),el.closest('.search')?20:24);});
+
+/* ---------- 工具定义 ---------- */
+var TOOLS=[
+{id:'scan',name:'拍照扫描',desc:'拍照或选图，校正成 PDF',icon:'camera',color:'linear-gradient(145deg,#0a84ff,#0057d9)',group:'scan4',kw:'拍照 扫描 相机 文件转pdf'},
+{id:'album',name:'相册导入',desc:'多张图片合成一份 PDF',icon:'image',color:'linear-gradient(145deg,#8e6bf0,#6a3df0)',group:'scan4',kw:'相册 图片转pdf 照片'},
+{id:'idscan',name:'证件扫描',desc:'正反面拼到一页 A4',icon:'idcard',color:'linear-gradient(145deg,#12c2c2,#0097a7)',group:'scan4',kw:'身份证 证件 正反面 复印'},
+{id:'pdfimport',name:'PDF 导入',desc:'预览页数与每一页',icon:'file',color:'linear-gradient(145deg,#ff5a4e,#e8251c)',group:'scan4',kw:'pdf 打开 预览 查看'},
+{id:'idphoto',name:'证件照排版',desc:'自拍裁切 · 选底色 · 自动排版 · 下载打印图',icon:'person',color:'linear-gradient(145deg,#0a84ff,#0057d9)',group:'wide',kw:'证件照 一寸 二寸 换底 排版 打印'},
+{id:'stitch',name:'长图拼接',desc:'多张图拼成长图',icon:'layers',color:'',group:'grid3',kw:'长图 拼接 合并图片 截图'},
+{id:'mosaic',name:'隐私马赛克',desc:'涂抹遮住敏感信息',icon:'mosaic',color:'',group:'grid3',kw:'马赛克 打码 隐私 遮挡 涂抹'},
+{id:'annotate',name:'文档批注',desc:'在图片/PDF上写画',icon:'pen',color:'',group:'grid3',kw:'批注 标注 画笔 涂鸦 写字'},
+{id:'ocr',name:'提取文字',desc:'复制或导出 TXT',icon:'text',color:'#e0f6f5',fg:'#0097a7',group:'doc',kw:'ocr 提取文字 识别 复制'},
+{id:'pdf2img',name:'逐页转图片',desc:'每页一张 JPG',icon:'images',color:'#e1efff',fg:'#007aff',group:'doc',kw:'pdf转图片 逐页 jpg'},
+{id:'merge',name:'合并 PDF',desc:'按顺序合成一份',icon:'layers',color:'#f6e1fb',fg:'#bf30d9',group:'doc',kw:'合并pdf 多个合成'},
+{id:'extract',name:'提取页面',desc:'指定页码另存 PDF',icon:'extract',color:'#ffedd9',fg:'#e86a00',group:'doc',kw:'提取页面 拆分 选页'},
+{id:'watermark',name:'添加水印',desc:'自定义文字与浓度',icon:'drop',color:'#e6e4fd',fg:'#5e5ce6',group:'doc',kw:'水印 防盗 文字'},
+{id:'compress',name:'压缩 PDF',desc:'调节清晰度与大小',icon:'compress',color:'#ddf5e3',fg:'#1d9e4b',group:'doc',kw:'压缩pdf 变小'},
+{id:'sign',name:'电子签名',desc:'手写签名导出透明图',icon:'sign',color:'#ffe4ec',fg:'#e0218a',group:'more',kw:'签名 手写 电子签'},
+{id:'imgcompress',name:'图片压缩',desc:'缩小照片体积',icon:'image',color:'#fff3d6',fg:'#c07d00',group:'more',kw:'图片压缩 照片变小'},
+{id:'fmtimg',name:'图片格式转换',desc:'JPG/PNG/WebP/GIF/BMP 互转，可批量',icon:'convert',color:'#e1efff',fg:'#007aff',group:'format',kw:'格式转换 图片 jpg png webp heic bmp gif 转格式'},
+{id:'fmtimgpdf',name:'图片转 PDF',desc:'多张图片合成一份 PDF',icon:'file',color:'#ffe9e8',fg:'#e8251c',group:'format',kw:'格式转换 图片转pdf jpg转pdf png转pdf'},
+{id:'fmtpdfimg',name:'PDF 转图片',desc:'每页转 JPG / PNG / WebP',icon:'images',color:'#e0f6f5',fg:'#0097a7',group:'format',kw:'格式转换 pdf转图片 pdf转jpg pdf转png'},
+{id:'fmtword',name:'Word 转换',desc:'Word↔PDF/文本，docx 互转',icon:'doc',color:'#e3ecfd',fg:'#185abd',group:'format',kw:'格式转换 word docx 转pdf 转txt 文档'},
+{id:'fmtexcel',name:'Excel 转换',desc:'xlsx / csv 互转，也可转文本',icon:'table',color:'#ddf5e3',fg:'#1d7a3a',group:'format',kw:'格式转换 excel xlsx csv 表格 转csv'},
+{id:'fmttext',name:'文本转换',desc:'TXT/Markdown/HTML/JSON/CSV 互转',icon:'text',color:'#f6e1fb',fg:'#9333c9',group:'format',kw:'格式转换 txt markdown md html json csv 文本'},
+{id:'fmtppt',name:'PPT 转换',desc:'pptx 转 PDF / 图片 / 文本（简版）',icon:'slides',color:'#ffedd9',fg:'#d24726',group:'format',kw:'格式转换 ppt pptx 幻灯片 转pdf 转图片'},
+{id:'fmtcad',name:'CAD 转 PDF',desc:'DXF 图纸转 PDF（DWG 需先另存 DXF）',icon:'draft',color:'#e3ecfd',fg:'#185abd',group:'format',kw:'格式转换 CAD cad dxf dwg 图纸 转pdf 平面图 户型图 施工图'},
+{id:'fmtvideo',name:'视频转换',desc:'mp4/mov/webm 互转（实时转录）',icon:'video',color:'#e6e4fd',fg:'#5e5ce6',group:'format',kw:'格式转换 视频 mp4 mov webm 转格式'},
+{id:'fmtaudio',name:'音频转换',desc:'mp3/wav/m4a/ogg 互转',icon:'music',color:'#ffe4ec',fg:'#e0218a',group:'format',kw:'格式转换 音频 mp3 wav m4a ogg 录音'}
+];
+function toolById(id){return TOOLS.filter(function(t){return t.id===id;})[0];}
+
+/* ---------- 通用 ---------- */
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var outputs=[]; var defaultQuality=0.9; var session={};
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
+function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function stamp(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}
+function addOutput(name,blob){var o={name:name,blob:blob,url:URL.createObjectURL(blob),size:blob.size,time:new Date()};outputs.unshift(o);renderFiles();return o;}
+function showResult(html){var r=$('#result');if(!r)return;r.classList.add('show');r.innerHTML='<div class="ok"><span class="badge">'+icon('check',19)+'</span>做好了</div>'+html;r.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function resultDownload(o,preview){var h='';if(preview)h+='<img class="preview-img" src="'+o.url+'" alt="成品预览" style="margin-bottom:12px">';h+='<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+'</div><button class="primary" id="dl-btn">'+'下载成品</button><p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>';showResult(h);$('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};}
+function setStatus(msg,pct){var s=$('#status');if(s)s.textContent=msg||'';var panel=$('#status-panel');if(panel)panel.style.display=(msg||pct!=null)?'block':'none';var bar=$('#progress');if(bar){if(pct==null){bar.style.display='none';}else{bar.style.display='block';bar.firstElementChild.style.width=Math.round(pct*100)+'%';}}}
+function busy(btn,on,label){if(!btn)return;if(on){btn._label=btn.textContent;btn.disabled=true;btn.textContent=label||'处理中…';}else{btn.disabled=false;btn.textContent=btn._label||btn.textContent;}}
+function loadImage(file){return new Promise(function(res,rej){var url=typeof file==='string'?file:URL.createObjectURL(file);var img=new Image();img.onload=function(){res(img);};img.onerror=function(){rej(new Error('图片打不开，换一张试试'));};img.src=url;});}
+function canvasBlob(canvas,type,q){return new Promise(function(res){canvas.toBlob(function(b){res(b);},type||'image/jpeg',q==null?defaultQuality:q);});}
+function makeCanvas(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
+async function fileBytes(file){return new Uint8Array(await file.arrayBuffer());}
+function needLib(name,globalName){if(!window[globalName])throw new Error(name+'没加载成功，检查网络后刷新页面再试');}
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+async function openPdfJs(file){needLib('PDF 工具','pdfjsLib');var data=await file.arrayBuffer();return pdfjsLib.getDocument({data:data}).promise;}
+async function renderPdfPage(pdf,pageNum,scale){var page=await pdf.getPage(pageNum);var vp=page.getViewport({scale:scale||2});var c=makeCanvas(vp.width,vp.height);var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await page.render({canvasContext:ctx,viewport:vp}).promise;return {canvas:c,page:page,viewport:vp};}
+
+/* ---------- 导航与列表渲染 ---------- */
+function showView(name){$$('.view').forEach(function(v){v.classList.add('hidden');});$('#view-'+name).classList.remove('hidden');
+  $$('.bottom-nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')===name);});
+  window.scrollTo(0,0);}
+$$('.bottom-nav button').forEach(function(b){b.onclick=function(){var n=b.getAttribute('data-nav');if(n==='scan'){openTool('scan');}else showView(n);};});
+
+function miniTool(t){return '<button class="tool-mini" data-tool="'+t.id+'" data-search="'+t.name+' '+t.kw+'"><span class="icon" style="background:'+t.color+'">'+icon(t.icon,30)+'</span>'+t.name+'</button>';}
+function cellTool(t){return '<button class="card tool-cell" data-tool="'+t.id+'" data-search="'+t.name+' '+t.desc+' '+t.kw+'"><span class="icon sm" style="background:'+t.color+';color:'+t.fg+'">'+icon(t.icon,26)+'</span><span><span class="t">'+t.name+'</span><div class="d">'+t.desc+'</div></span></button>';}
+function renderSections(){
+  var scan4=TOOLS.filter(function(t){return t.group==='scan4';});
+  var wide=toolById('idphoto');
+  var grid3=TOOLS.filter(function(t){return t.group==='grid3';});
+  var doc=TOOLS.filter(function(t){return t.group==='doc';});
+  var more=TOOLS.filter(function(t){return t.group==='more';});
+  var format=TOOLS.filter(function(t){return t.group==='format';});
+  var colors={stitch:'#007aff',mosaic:'#5e5ce6',annotate:'#ff9500'};
+  $('#tool-sections').innerHTML=
+   '<div class="section-block"><h2 class="section-title">扫描与导入</h2><div class="card grid4">'+scan4.map(miniTool).join('')+'</div>'
+   +'<button class="card wide-tool" data-tool="idphoto" data-search="'+wide.name+' '+wide.desc+' '+wide.kw+'"><span class="icon" style="background:'+wide.color+'">'+icon(wide.icon,30)+'</span><span><span class="t">'+wide.name+'</span><div class="d">自拍换底 · 自动排版 · 打印</div></span><span class="chev">›</span></button>'
+   +'<div class="grid3">'+grid3.map(function(t){return '<button class="card" data-tool="'+t.id+'" data-search="'+t.name+' '+t.desc+' '+t.kw+'"><span class="plain-icon" style="color:'+colors[t.id]+'">'+icon(t.icon,36)+'</span>'+t.name+'</button>';}).join('')+'</div></div>'
+   +'<div class="section-block"><h2 class="section-title">文档处理</h2><div class="grid2">'+doc.map(cellTool).join('')+'</div></div>'
+   +'<div class="section-block"><h2 class="section-title">格式转换</h2><div class="grid2">'+format.map(cellTool).join('')+'</div></div>'
+   +'<div class="section-block"><h2 class="section-title">更多工具</h2><div class="grid2">'+more.map(cellTool).join('')+'</div></div>';
+  $('#home-quick').innerHTML=['scan','ocr','merge','mosaic'].map(function(id){return miniTool(toolById(id));}).join('');
+  $$('[data-tool]').forEach(function(b){b.onclick=function(){openTool(b.getAttribute('data-tool'));};});
+}
+$('#search').addEventListener('input',function(e){
+  var q=e.target.value.trim().toLowerCase();var any=false;
+  $$('#tool-sections [data-tool]').forEach(function(b){var hit=!q||b.getAttribute('data-search').toLowerCase().indexOf(q)>-1;b.classList.toggle('hidden',!hit);if(hit)any=true;});
+  $$('#tool-sections .section-block').forEach(function(s){var vis=$$('[data-tool]',s).some(function(b){return !b.classList.contains('hidden');});s.classList.toggle('hidden',!vis);});
+  $('#no-result').style.display=any?'none':'block';
+});
+function fileItemHtml(o,i){var isImg=o.blob.type.indexOf('image/')===0;
+  return '<div class="file-item">'+(isImg?'<img src="'+o.url+'" alt="">':'<span class="icon sm" style="background:#ffe9e8;color:#e8251c">'+icon('file',24)+'</span>')
+  +'<div class="meta"><div class="name">'+escHtml(o.name)+'</div><div class="size">'+fmtSize(o.size)+' · '+o.time.getHours()+':'+('0'+o.time.getMinutes()).slice(-2)+'</div></div>'
+  +'<button class="mini-btn" data-dl="'+i+'" aria-label="下载">'+icon('download',18)+'</button></div>';}
+function renderFiles(){
+  var html=outputs.length?'<div class="list-card">'+outputs.map(fileItemHtml).join('')+'</div>'
+    :'<div class="card empty">'+icon('folder',52)+'<br>还没有生成文件<br>去工具箱做一个，成品会出现在这里</div>';
+  $('#files-list').innerHTML=html;
+  $('#home-recent').innerHTML=outputs.length?'<div class="list-card">'+outputs.slice(0,4).map(fileItemHtml).join('')+'</div>'
+    :'<div class="card empty">还没有生成文件</div>';
+  $$('[data-dl]').forEach(function(b){b.onclick=function(){var o=outputs[+b.getAttribute('data-dl')];downloadBlob(o.blob,o.name);};});
+}
+$('#quality').addEventListener('input',function(e){defaultQuality=e.target.value/100;$('#quality-label').textContent=e.target.value+'%';});
+$('#clear-outputs').onclick=function(){outputs=[];renderFiles();toast('已清除生成记录');};
+
+/* ---------- 工具页骨架 ---------- */
+function openTool(id){
+  session={id:id,files:[],pdfFile:null};
+  var t=toolById(id);
+  var v=$('#view-tool');
+  v.innerHTML='<button class="back" id="back-btn">‹ 工具箱</button>'
+    +'<h1 class="detail-title">'+t.name+'</h1><p class="detail-desc">'+t.desc+'。全程在这台设备上处理，不上传。</p>'
+    +'<div id="tool-body"></div>'
+    +'<div class="panel" id="status-panel" style="display:none"><div class="progress" id="progress"><i></i></div><div class="status" id="status"></div></div>'
+    +'<div class="panel result" id="result"></div>';
+  $$('.view').forEach(function(x){x.classList.add('hidden');});v.classList.remove('hidden');
+  $$('.bottom-nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')===(id==='scan'?'scan':'toolbox'));});
+  window.scrollTo(0,0);
+  $('#back-btn').onclick=function(){showView('toolbox');};
+  ({scan:toolScan,album:toolScan,idscan:toolIdScan,pdfimport:toolPdfImport,idphoto:toolIdPhoto,
+    stitch:toolStitch,mosaic:toolMosaic,annotate:toolAnnotate,ocr:toolOcr,pdf2img:toolPdf2Img,
+    merge:toolMerge,extract:toolExtract,watermark:toolWatermark,compress:toolCompress,
+    sign:toolSign,imgcompress:toolImgCompress,fmtimg:toolFmtImg,fmtimgpdf:toolFmtImgPdf,fmtpdfimg:toolFmtPdfImg,fmtword:toolFmtWord,fmtexcel:toolFmtExcel,fmttext:toolFmtText,fmtaudio:toolFmtAudio,fmtppt:toolFmtPpt,fmtvideo:toolFmtVideo,fmtcad:toolFmtCad}[id]||function(){}) (id);
+}
+function uploadHtml(id,label,hint,accept,multiple,capture){
+  return '<button class="upload" id="'+id+'-btn">'+icon('upload',38)+label+'<small>'+hint+'</small></button>'
+   +'<input type="file" id="'+id+'" accept="'+accept+'" '+(multiple?'multiple':'')+(capture?' capture="environment"':'')+' hidden>';
+}
+function bindUpload(id,onFiles){
+  var input=$('#'+id);$('#'+id+'-btn').onclick=function(){input.click();};
+  input.onchange=function(){if(input.files.length)onFiles(Array.prototype.slice.call(input.files));input.value='';};
+}
+function segHtml(id,options,value){
+  return '<div class="seg" id="'+id+'">'+options.map(function(o){return '<button data-v="'+o[0]+'" class="'+(o[0]===value?'on':'')+'">'+o[1]+'</button>';}).join('')+'</div>';
+}
+function bindSeg(id,onChange){
+  var el=$('#'+id);$$('button',el).forEach(function(b){b.onclick=function(){$$('button',el).forEach(function(x){x.classList.remove('on');});b.classList.add('on');if(onChange)onChange(b.getAttribute('data-v'));};});
+  return function(){return $('.on',el).getAttribute('data-v');};
+}
+function renderFileList(containerId,files,rerender){
+  var el=$('#'+containerId);if(!files.length){el.innerHTML='';return;}
+  el.innerHTML='<div class="file-list">'+files.map(function(f,i){
+    var thumb=f.type.indexOf('image/')===0?'<img src="'+URL.createObjectURL(f)+'" alt="">':'<span class="icon sm" style="background:#ffe9e8;color:#e8251c">'+icon('file',24)+'</span>';
+    return '<div class="file-item">'+thumb+'<div class="meta"><div class="name">'+(i+1)+'. '+escHtml(f.name)+'</div><div class="size">'+fmtSize(f.size)+'</div></div>'
+      +'<button class="mini-btn" data-up="'+i+'" aria-label="上移">↑</button><button class="mini-btn" data-down="'+i+'" aria-label="下移">↓</button><button class="mini-btn del" data-del="'+i+'" aria-label="删除">×</button></div>';
+  }).join('')+'</div>';
+  $$('[data-del]',el).forEach(function(b){b.onclick=function(){files.splice(+b.getAttribute('data-del'),1);rerender();};});
+  $$('[data-up]',el).forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-up');if(i>0){var t=files[i-1];files[i-1]=files[i];files[i]=t;rerender();}};});
+  $$('[data-down]',el).forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-down');if(i<files.length-1){var t=files[i+1];files[i+1]=files[i];files[i]=t;rerender();}};});
+}
+
+/* ---------- 图片转 PDF（拍照扫描 / 相册导入） ---------- */
+async function imagesToPdf(files,mode,pageMode,onProgress){
+  needLib('PDF 工具','PDFLib');
+  var doc=await PDFLib.PDFDocument.create();
+  for(var i=0;i<files.length;i++){
+    if(onProgress)onProgress(i/files.length,'正在处理第 '+(i+1)+' / '+files.length+' 张…');
+    var img=await loadImage(files[i]);
+    var maxSide=2200,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+    var c=makeCanvas(img.naturalWidth*scale,img.naturalHeight*scale);
+    var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    if(mode==='gray')ctx.filter='grayscale(1) contrast(1.15) brightness(1.05)';
+    if(mode==='bw')ctx.filter='grayscale(1) contrast(1.7) brightness(1.12)';
+    ctx.drawImage(img,0,0,c.width,c.height);
+    var jpg=await canvasBlob(c,'image/jpeg',0.92);
+    var emb=await doc.embedJpg(await jpg.arrayBuffer());
+    if(pageMode==='fit'){
+      var w=Math.min(595,c.width*0.75),h=w*c.height/c.width;
+      var page=doc.addPage([w,h]);page.drawImage(emb,{x:0,y:0,width:w,height:h});
+    }else{
+      var landscape=c.width>c.height;
+      var pw=landscape?841.89:595.28,ph=landscape?595.28:841.89,margin=28;
+      var s=Math.min((pw-margin*2)/c.width,(ph-margin*2)/c.height);
+      var dw=c.width*s,dh=c.height*s;
+      var pg=doc.addPage([pw,ph]);
+      pg.drawImage(emb,{x:(pw-dw)/2,y:(ph-dh)/2,width:dw,height:dh});
+    }
+  }
+  var bytes=await doc.save();
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function toolScan(id){
+  var isScan=id==='scan';
+  $('#tool-body').innerHTML='<div class="panel"><h3>'+(isScan?'拍下文件':'选择图片')+'</h3>'
+    +uploadHtml('up',isScan?'拍照 / 选图片':'从相册选择图片','可一次选多张，按下面顺序每张一页合成 PDF','image/*',true,isScan)
+    +'<div id="list" style="margin-top:8px"></div>'
+    +'<div class="field"><label>扫描效果</label>'+segHtml('mode',[['color','原图'],['gray','灰度增强'],['bw','黑白文件']],'color')+'</div>'
+    +'<div class="field"><label>页面大小</label>'+segHtml('page',[['a4','A4 纸'],['fit','跟图片一样']],'a4')+'</div>'
+    +'<button class="primary" id="go">生成 PDF</button></div>';
+  var getMode=bindSeg('mode'),getPage=bindSeg('page');
+  function rerender(){renderFileList('list',session.files,rerender);setStatus(session.files.length?'已选 '+session.files.length+' 张，可用 ↑↓ 调顺序':'' );}
+  bindUpload('up',function(fs){session.files=session.files.concat(fs);rerender();});
+  $('#go').onclick=async function(){
+    if(!session.files.length){toast('先选图片');return;}
+    busy(this,true,'生成中…');
+    try{var blob=await imagesToPdf(session.files,getMode(),getPage(),function(p,m){setStatus(m,p);});
+      setStatus('');resultDownload(addOutput((isScan?'扫描件-':'图片合成-')+stamp()+'.pdf',blob),false);
+    }catch(e){toast(e.message);}busy(this,false);
+  };
+}
+
+/* ---------- 证件扫描 ---------- */
+function toolIdScan(){
+  session.front=null;session.back=null;
+  $('#tool-body').innerHTML='<div class="panel"><h3>证件正反面</h3><div class="two-slots">'
+    +'<button class="slot" id="front-btn"><span id="front-prev">＋<br>正面</span><small>点这里拍照或选图</small></button>'
+    +'<button class="slot" id="back-btn"><span id="back-prev">＋<br>反面</span><small>没有反面可不选</small></button></div>'
+    +'<input type="file" id="front" accept="image/*" hidden><input type="file" id="back" accept="image/*" hidden>'
+    +'<div class="field"><label>输出</label>'+segHtml('out',[['pdf','A4 PDF'],['jpg','A4 图片']],'pdf')+'</div>'
+    +'<button class="primary" id="go">拼到一页 A4</button>'
+    +'<p class="note">证件照请平放在深色桌面上拍，边框完整、不要反光。文件只在本机处理。</p></div>';
+  var getOut=bindSeg('out');
+  ['front','back'].forEach(function(k){
+    $('#'+k+'-btn').onclick=function(){$('#'+k).click();};
+    $('#'+k).onchange=function(){var f=this.files[0];if(!f)return;session[k]=f;
+      $('#'+k+'-prev').innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="">'+(k==='front'?'正面':'反面');};
+  });
+  $('#go').onclick=async function(){
+    if(!session.front){toast('先选正面');return;}
+    busy(this,true,'生成中…');
+    try{
+      var c=makeCanvas(1240,1754),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1240,1754);
+      var slots=session.back?[[110,150,1020,640],[110,880,1020,640]]:[[110,420,1020,640]];
+      var imgs=[session.front];if(session.back)imgs.push(session.back);
+      for(var i=0;i<imgs.length;i++){var img=await loadImage(imgs[i]);var s=slots[i];
+        var sc=Math.min(s[2]/img.naturalWidth,s[3]/img.naturalHeight);
+        var w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+        ctx.drawImage(img,s[0]+(s[2]-w)/2,s[1]+(s[3]-h)/2,w,h);}
+      if(getOut()==='jpg'){var b=await canvasBlob(c,'image/jpeg',0.94);resultDownload(addOutput('证件扫描-'+stamp()+'.jpg',b),true);}
+      else{needLib('PDF 工具','PDFLib');var doc=await PDFLib.PDFDocument.create();
+        var jpg=await canvasBlob(c,'image/jpeg',0.94);var emb=await doc.embedJpg(await jpg.arrayBuffer());
+        var page=doc.addPage([595.28,841.89]);page.drawImage(emb,{x:0,y:0,width:595.28,height:841.89});
+        resultDownload(addOutput('证件扫描-'+stamp()+'.pdf',new Blob([await doc.save()],{type:'application/pdf'})),false);}
+    }catch(e){toast(e.message);}busy(this,false);
+  };
+}
+
+/* ---------- PDF 导入预览 ---------- */
+function toolPdfImport(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','看清页数和每一页，再决定怎么处理','application/pdf',false,false)
+    +'<div id="info" style="margin-top:14px"></div><div class="thumb-grid" id="thumbs"></div>'
+    +'<div id="actions"></div></div>';
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.pdfFile=f;setStatus('正在打开…',0.2);
+    try{var pdf=await openPdfJs(f);
+      $('#info').innerHTML='<div class="status"><b style="color:var(--text)">'+escHtml(f.name)+'</b><br>'+pdf.numPages+' 页 · '+fmtSize(f.size)+'</div>';
+      var html='';
+      for(var i=1;i<=pdf.numPages;i++){setStatus('正在预览第 '+i+' / '+pdf.numPages+' 页…',i/pdf.numPages);
+        var r=await renderPdfPage(pdf,i,0.55);
+        html+='<figure><img src="'+r.canvas.toDataURL('image/jpeg',0.8)+'" alt="第'+i+'页"><figcaption>第 '+i+' 页</figcaption></figure>';}
+      $('#thumbs').innerHTML=html;setStatus('预览完成，共 '+pdf.numPages+' 页');
+      $('#actions').innerHTML='<div class="row" style="margin-top:14px"><button class="ghost-btn" data-go="extract">提取页面</button><button class="ghost-btn" data-go="pdf2img">转成图片</button><button class="ghost-btn" data-go="compress">压缩</button></div>';
+      $$('[data-go]').forEach(function(b){b.onclick=function(){openTool(b.getAttribute('data-go'));toast('再选一次刚才的 PDF');};});
+    }catch(e){setStatus('');toast('这个 PDF 打不开，可能加密或损坏');}
+  });
+}
+
+/* ---------- 长图拼接 ---------- */
+function toolStitch(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择要拼接的图片</h3>'
+    +uploadHtml('up','选择多张图片','聊天截图、账单截图按顺序拼成长图','image/*',true,false)
+    +'<div id="list" style="margin-top:8px"></div>'
+    +'<div class="field"><label>拼接方向</label>'+segHtml('dir',[['v','竖着拼'],['h','横着拼']],'v')+'</div>'
+    +'<div class="field"><label>图片间隔：<span id="gap-label">0</span> 像素</label><input type="range" id="gap" min="0" max="60" value="0"></div>'
+    +'<button class="primary" id="go">拼成长图</button></div>';
+  var getDir=bindSeg('dir');
+  $('#gap').oninput=function(){$('#gap-label').textContent=this.value;};
+  function rerender(){renderFileList('list',session.files,rerender);setStatus(session.files.length?'已选 '+session.files.length+' 张，可用 ↑↓ 调顺序':'');}
+  bindUpload('up',function(fs){session.files=session.files.concat(fs);rerender();});
+  $('#go').onclick=async function(){
+    if(session.files.length<2){toast('至少选 2 张图片');return;}
+    busy(this,true,'拼接中…');
+    try{
+      var imgs=[];for(var i=0;i<session.files.length;i++)imgs.push(await loadImage(session.files[i]));
+      var gap=+$('#gap').value,vertical=getDir()==='v';
+      var base=vertical?Math.min.apply(null,imgs.map(function(x){return x.naturalWidth;}))
+                       :Math.min.apply(null,imgs.map(function(x){return x.naturalHeight;}));
+      base=Math.min(base,1600);
+      var sizes=imgs.map(function(img){var s=base/(vertical?img.naturalWidth:img.naturalHeight);
+        return {img:img,w:Math.round(img.naturalWidth*s),h:Math.round(img.naturalHeight*s)};});
+      var W=vertical?base:sizes.reduce(function(a,s){return a+s.w;},0)+gap*(sizes.length-1);
+      var H=vertical?sizes.reduce(function(a,s){return a+s.h;},0)+gap*(sizes.length-1):base;
+      var shrink=Math.min(1,30000/Math.max(W,H));W=Math.round(W*shrink);H=Math.round(H*shrink);
+      var c=makeCanvas(W,H),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+      var pos=0;sizes.forEach(function(s){var w=s.w*shrink,h=s.h*shrink;
+        ctx.drawImage(s.img,vertical?0:pos,vertical?pos:0,w,h);pos+=(vertical?h:w)+gap*shrink;});
+      var blob=await canvasBlob(c,'image/jpeg',0.92);
+      resultDownload(addOutput('长图-'+stamp()+'.jpg',blob),true);setStatus('成品尺寸 '+W+' × '+H);
+    }catch(e){toast(e.message);}busy(this,false);
+  };
+}
+
+/* ---------- 画布涂抹（马赛克 / 批注 / 签名共用） ---------- */
+function setupCanvasEditor(opts){
+  var canvas=$('#editor'),ctx=canvas.getContext('2d');
+  var drawing=false,last=null,undoStack=[];
+  function snapshot(){try{undoStack.push(canvas.toDataURL());if(undoStack.length>15)undoStack.shift();}catch(e){}}
+  function pos(e){var r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+  canvas.addEventListener('pointerdown',function(e){e.preventDefault();canvas.setPointerCapture(e.pointerId);
+    snapshot();drawing=true;last=pos(e);opts.stroke(ctx,last,last,canvas);});
+  canvas.addEventListener('pointermove',function(e){if(!drawing)return;e.preventDefault();
+    var p=pos(e);opts.stroke(ctx,last,p,canvas);last=p;});
+  ['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(){drawing=false;});});
+  return {canvas:canvas,ctx:ctx,undo:function(){var d=undoStack.pop();if(!d){toast('没有可撤销的了');return;}
+    var img=new Image();img.onload=function(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);};img.src=d;},
+    clearUndo:function(){undoStack=[];}};
+}
+async function imageToEditor(file,maxSide){
+  var img=await loadImage(file);
+  var s=Math.min(1,(maxSide||2000)/Math.max(img.naturalWidth,img.naturalHeight));
+  var canvas=$('#editor');canvas.width=Math.round(img.naturalWidth*s);canvas.height=Math.round(img.naturalHeight*s);
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas;
+}
+function toolMosaic(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片</h3>'
+    +uploadHtml('up','选择要打码的图片','身份证号、手机号、金额，手指涂哪里遮哪里','image/*',false,false)
+    +'<div id="editor-area" class="hidden" style="margin-top:14px"><div class="canvas-wrap"><canvas id="editor"></canvas></div>'
+    +'<div class="field"><label>遮挡方式</label>'+segHtml('mode',[['pixel','马赛克'],['solid','纯色涂黑']],'pixel')+'</div>'
+    +'<div class="field"><label>笔刷粗细</label><input type="range" id="brush" min="14" max="110" value="44"></div>'
+    +'<div class="row"><button class="ghost-btn" id="undo">撤销一笔</button><button class="ghost-btn" id="reset">恢复原图</button></div>'
+    +'<button class="primary" id="go">保存打码图</button></div></div>';
+  var getMode=bindSeg('mode'),editor=null,original=null;
+  bindUpload('up',async function(fs){
+    original=fs[0];$('#editor-area').classList.remove('hidden');
+    await imageToEditor(original);
+    if(!editor){editor=setupCanvasEditor({stroke:function(ctx,a,b,canvas){
+      var r=+$('#brush').value/2*(canvas.width/Math.max(320,canvas.getBoundingClientRect().width))*0.6;
+      r=Math.max(10,+$('#brush').value*canvas.width/900);
+      var steps=Math.max(1,Math.floor(Math.hypot(b.x-a.x,b.y-a.y)/(r/2)));
+      for(var i=0;i<=steps;i++){var x=a.x+(b.x-a.x)*i/steps,y=a.y+(b.y-a.y)*i/steps;
+        if(getMode()==='solid'){ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+        else{var block=Math.max(8,r/2.2),tmp=makeCanvas(Math.max(1,r*2/block),Math.max(1,r*2/block));
+          tmp.getContext('2d').drawImage(canvas,x-r,y-r,r*2,r*2,0,0,tmp.width,tmp.height);
+          ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.imageSmoothingEnabled=false;
+          ctx.drawImage(tmp,x-r,y-r,r*2,r*2);ctx.restore();ctx.imageSmoothingEnabled=true;}}
+    }});}
+    editor.clearUndo();setStatus('在图上涂抹要遮住的地方');
+    $('#editor-area').scrollIntoView({behavior:'smooth'});
+  });
+  $('#undo').onclick=function(){if(editor)editor.undo();};
+  $('#reset').onclick=async function(){if(original){await imageToEditor(original);editor.clearUndo();}};
+  $('#go').onclick=async function(){if(!editor){toast('先选图片');return;}
+    var blob=await canvasBlob(editor.canvas,'image/jpeg',0.94);
+    resultDownload(addOutput('打码图-'+stamp()+'.jpg',blob),true);};
+}
+
+/* ---------- 文档批注 ---------- */
+function toolAnnotate(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片或 PDF</h3>'
+    +uploadHtml('up','选择图片 / PDF','PDF 默认批注第一页，画圈、划线、写字都行','image/*,application/pdf',false,false)
+    +'<div id="editor-area" class="hidden" style="margin-top:14px"><div class="canvas-wrap"><canvas id="editor"></canvas></div>'
+    +'<div class="field"><label>笔颜色</label><div class="swatches" id="colors">'
+    +['#ff3b30','#007aff','#111111','#ff9500','#34c759'].map(function(c,i){return '<button class="swatch'+(i===0?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="颜色"></button>';}).join('')+'</div></div>'
+    +'<div class="field"><label>笔粗细</label><input type="range" id="brush" min="2" max="26" value="7"></div>'
+    +'<div class="field"><label>加一行文字（可选，点按钮后在图上点位置）</label><div class="row"><input type="text" id="note-text" placeholder="比如：这里要改"><button class="ghost-btn" id="add-text" style="flex:none">放到图上</button></div></div>'
+    +'<div class="row"><button class="ghost-btn" id="undo">撤销一笔</button></div>'
+    +'<div class="field"><label>输出</label>'+segHtml('out',[['jpg','图片 JPG'],['pdf','PDF']],'jpg')+'</div>'
+    +'<button class="primary" id="go">保存批注</button></div></div>';
+  var getOut=bindSeg('out'),editor=null,color='#ff3b30',placingText=false;
+  $$('#colors .swatch').forEach(function(b){b.onclick=function(){$$('#colors .swatch').forEach(function(x){x.classList.remove('on');});b.classList.add('on');color=b.getAttribute('data-c');};});
+  function ensureEditor(){
+    if(editor)return;
+    editor=setupCanvasEditor({stroke:function(ctx,a,b,canvas){
+      if(placingText)return;
+      ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.lineWidth=Math.max(2,+$('#brush').value*canvas.width/900);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    }});
+    editor.canvas.addEventListener('pointerdown',function(e){
+      if(!placingText)return;
+      var text=$('#note-text').value.trim();if(!text)return;
+      var r=editor.canvas.getBoundingClientRect();
+      var x=(e.clientX-r.left)*editor.canvas.width/r.width,y=(e.clientY-r.top)*editor.canvas.height/r.height;
+      var ctx=editor.ctx;ctx.fillStyle=color;
+      ctx.font='700 '+Math.max(26,editor.canvas.width/22)+'px sans-serif';
+      ctx.fillText(text,x,y);placingText=false;$('#add-text').textContent='放到图上';toast('文字已放上');
+    });
+  }
+  bindUpload('up',async function(fs){
+    var f=fs[0];$('#editor-area').classList.remove('hidden');
+    try{
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+        setStatus('正在打开 PDF 第一页…',0.4);var pdf=await openPdfJs(f);
+        var r=await renderPdfPage(pdf,1,2);
+        var canvas=$('#editor');canvas.width=r.canvas.width;canvas.height=r.canvas.height;
+        canvas.getContext('2d').drawImage(r.canvas,0,0);setStatus('已打开第一页（共 '+pdf.numPages+' 页），直接在图上画');
+      }else{await imageToEditor(f);setStatus('直接在图上画');}
+      ensureEditor();editor.clearUndo();
+      $('#editor-area').scrollIntoView({behavior:'smooth'});
+    }catch(e){setStatus('');toast('文件打不开，换一个试试');}
+  });
+  $('#add-text').onclick=function(){if(!$('#note-text').value.trim()){toast('先输入文字');return;}
+    placingText=true;this.textContent='点图上位置…';toast('点一下图上要放文字的位置');};
+  $('#undo').onclick=function(){if(editor)editor.undo();};
+  $('#go').onclick=async function(){if(!editor){toast('先选文件');return;}busy(this,true,'保存中…');
+    try{var jpg=await canvasBlob(editor.canvas,'image/jpeg',0.94);
+      if(getOut()==='jpg')resultDownload(addOutput('批注-'+stamp()+'.jpg',jpg),true);
+      else{needLib('PDF 工具','PDFLib');var doc=await PDFLib.PDFDocument.create();
+        var emb=await doc.embedJpg(await jpg.arrayBuffer());
+        var w=595.28,h=w*editor.canvas.height/editor.canvas.width;
+        if(h>841.89){h=841.89;w=h*editor.canvas.width/editor.canvas.height;}
+        var page=doc.addPage([w,h]);page.drawImage(emb,{x:0,y:0,width:w,height:h});
+        resultDownload(addOutput('批注-'+stamp()+'.pdf',new Blob([await doc.save()],{type:'application/pdf'})),false);}
+    }catch(e){toast(e.message);}busy(this,false);};
+}
+
+/* ---------- 电子签名 ---------- */
+function toolSign(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>在下面手写签名</h3>'
+    +'<div class="canvas-wrap"><canvas id="editor" width="1200" height="520"></canvas></div>'
+    +'<div class="field"><label>笔颜色</label><div class="swatches" id="colors">'
+    +['#111111','#0033aa','#c40000'].map(function(c,i){return '<button class="swatch'+(i===0?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="颜色"></button>';}).join('')+'</div></div>'
+    +'<div class="field"><label>笔粗细</label><input type="range" id="brush" min="3" max="20" value="7"></div>'
+    +'<div class="row"><button class="ghost-btn" id="undo">撤销一笔</button><button class="ghost-btn" id="clear">清空重写</button></div>'
+    +'<button class="primary" id="go">导出签名图（透明底）</button>'
+    +'<p class="note">导出的 PNG 是透明底，可贴到合同、单据图片上。签名只在本机生成。</p></div>';
+  var color='#111111';
+  $$('#colors .swatch').forEach(function(b){b.onclick=function(){$$('#colors .swatch').forEach(function(x){x.classList.remove('on');});b.classList.add('on');color=b.getAttribute('data-c');};});
+  var editor=setupCanvasEditor({stroke:function(ctx,a,b,canvas){
+    ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=+$('#brush').value*1.6;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}});
+  $('#undo').onclick=function(){editor.undo();};
+  $('#clear').onclick=function(){editor.ctx.clearRect(0,0,editor.canvas.width,editor.canvas.height);editor.clearUndo();};
+  $('#go').onclick=async function(){
+    var blob=await canvasBlob(editor.canvas,'image/png');
+    resultDownload(addOutput('签名-'+stamp()+'.png',blob),true);};
+}
+
+/* ---------- 图片压缩 ---------- */
+function toolImgCompress(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片</h3>'
+    +uploadHtml('up','选择一张图片','照片太大发不出去时压一下','image/*',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>压缩程度</label>'+segHtml('level',[['light','轻压 · 更清晰'],['mid','均衡'],['strong','强压 · 最小']],'mid')+'</div>'
+    +'<button class="primary" id="go">压缩图片</button></div>';
+  var getLevel=bindSeg('level');
+  bindUpload('up',function(fs){session.file=fs[0];
+    $('#info').innerHTML='<div class="status">原图：'+escHtml(fs[0].name)+' · '+fmtSize(fs[0].size)+'</div>';});
+  $('#go').onclick=async function(){if(!session.file){toast('先选图片');return;}busy(this,true,'压缩中…');
+    try{var img=await loadImage(session.file);
+      var cfg={light:[1920,0.85],mid:[1440,0.72],strong:[1024,0.55]}[getLevel()];
+      var s=Math.min(1,cfg[0]/Math.max(img.naturalWidth,img.naturalHeight));
+      var c=makeCanvas(img.naturalWidth*s,img.naturalHeight*s),ctx=c.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+      var blob=await canvasBlob(c,'image/jpeg',cfg[1]);
+      resultDownload(addOutput('压缩图-'+stamp()+'.jpg',blob),true);
+      setStatus('原图 '+fmtSize(session.file.size)+' → 压缩后 '+fmtSize(blob.size)+'（'+c.width+'×'+c.height+'）');
+    }catch(e){toast(e.message);}busy(this,false);};
+}
+
+/* ---------- 证件照排版 ---------- */
+function toolIdPhoto(){
+  var SIZES={'1':[295,413,'一寸'],'2':[413,579,'二寸'],'s2':[413,531,'小二寸']};
+  session.img=null;session.zoom=1;session.ox=0;session.oy=0;session.bg='#ffffff';session.size='1';
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择自拍或照片</h3>'
+    +uploadHtml('up','拍照 / 选照片','正对镜头、光线均匀，背景越干净效果越好','image/*',false,true)
+    +'<div id="editor-area" class="hidden" style="margin-top:14px">'
+    +'<div class="canvas-wrap" style="max-width:300px;margin:0 auto"><canvas id="editor" width="295" height="413"></canvas></div>'
+    +'<p class="note" style="text-align:center">手指拖动照片调整位置，滑杆放大缩小</p>'
+    +'<div class="field"><label>尺寸</label>'+segHtml('size',[['1','一寸'],['2','二寸'],['s2','小二寸']],'1')+'</div>'
+    +'<div class="field"><label>放大缩小</label><input type="range" id="zoom" min="60" max="260" value="100"></div>'
+    +'<div class="field"><label>底色（填照片四周）</label><div class="swatches" id="bgs">'
+    +[['#ffffff','白'],['#438edb','蓝'],['#d43a2f','红']].map(function(c,i){return '<button class="swatch'+(i===0?' on':'')+'" data-c="'+c[0]+'" style="background:'+c[0]+'" aria-label="'+c[1]+'底"></button>';}).join('')+'</div></div>'
+    +'<button class="primary" id="go-single">下载单张证件照</button>'
+    +'<button class="secondary" id="go-sheet">下载 6 寸排版图（拿去打印）</button>'
+    +'<p class="note">简版不自动抠图：底色只填在照片没盖住的地方。想要纯底色，请靠纯色墙面拍，或把照片放大盖满画面。</p>'
+    +'</div></div>';
+  function draw(){
+    if(!session.img)return;
+    var dims=SIZES[session.size],canvas=$('#editor');
+    canvas.width=dims[0];canvas.height=dims[1];
+    var ctx=canvas.getContext('2d');ctx.fillStyle=session.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+    var img=session.img;
+    var base=Math.max(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight)*session.zoom;
+    var w=img.naturalWidth*base,h=img.naturalHeight*base;
+    ctx.drawImage(img,(canvas.width-w)/2+session.ox,(canvas.height-h)/2+session.oy,w,h);
+  }
+  bindSeg('size',function(v){session.size=v;draw();});
+  $$('#bgs .swatch').forEach(function(b){b.onclick=function(){$$('#bgs .swatch').forEach(function(x){x.classList.remove('on');});b.classList.add('on');session.bg=b.getAttribute('data-c');draw();};});
+  $('#zoom').oninput=function(){session.zoom=this.value/100;draw();};
+  bindUpload('up',async function(fs){
+    session.img=await loadImage(fs[0]);session.ox=0;session.oy=0;session.zoom=1;$('#zoom').value=100;
+    $('#editor-area').classList.remove('hidden');draw();
+    var canvas=$('#editor'),drag=null;
+    canvas.style.touchAction='none';
+    canvas.onpointerdown=function(e){drag={x:e.clientX,y:e.clientY,ox:session.ox,oy:session.oy};canvas.setPointerCapture(e.pointerId);};
+    canvas.onpointermove=function(e){if(!drag)return;var r=canvas.getBoundingClientRect();
+      session.ox=drag.ox+(e.clientX-drag.x)*canvas.width/r.width;
+      session.oy=drag.oy+(e.clientY-drag.y)*canvas.height/r.height;draw();};
+    canvas.onpointerup=canvas.onpointercancel=function(){drag=null;};
+    $('#editor-area').scrollIntoView({behavior:'smooth'});
+  });
+  $('#go-single').onclick=async function(){if(!session.img){toast('先选照片');return;}draw();
+    var blob=await canvasBlob($('#editor'),'image/jpeg',0.95);
+    resultDownload(addOutput('证件照-'+SIZES[session.size][2]+'-'+stamp()+'.jpg',blob),true);};
+  $('#go-sheet').onclick=async function(){if(!session.img){toast('先选照片');return;}draw();
+    var single=$('#editor'),sheet=makeCanvas(1800,1200),ctx=sheet.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,1800,1200);
+    var gap=24,cols=Math.floor((1800+gap)/(single.width+gap)),rows=Math.floor((1200+gap)/(single.height+gap));
+    var totalW=cols*single.width+(cols-1)*gap,totalH=rows*single.height+(rows-1)*gap;
+    var x0=(1800-totalW)/2,y0=(1200-totalH)/2;
+    for(var r=0;r<rows;r++)for(var cix=0;cix<cols;cix++)
+      ctx.drawImage(single,x0+cix*(single.width+gap),y0+r*(single.height+gap));
+    var blob=await canvasBlob(sheet,'image/jpeg',0.95);
+    resultDownload(addOutput('证件照排版6寸-'+stamp()+'.jpg',blob),true);
+    setStatus('排版图里有 '+(cols*rows)+' 张，打印时选 6 寸照片纸');};
+}
+
+/* ---------- 合并 PDF ---------- */
+function toolMerge(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择多个 PDF</h3>'
+    +uploadHtml('up','选择 PDF（可多选）','按下面顺序合成一份，可用 ↑↓ 调整','application/pdf',true,false)
+    +'<div id="list" style="margin-top:8px"></div>'
+    +'<button class="primary" id="go">合并成一份 PDF</button></div>';
+  function rerender(){renderFileList('list',session.files,rerender);setStatus(session.files.length?'已选 '+session.files.length+' 份 PDF':'');}
+  bindUpload('up',function(fs){session.files=session.files.concat(fs.filter(function(f){return /\.pdf$/i.test(f.name)||f.type==='application/pdf';}));rerender();});
+  $('#go').onclick=async function(){
+    if(session.files.length<2){toast('至少选 2 份 PDF');return;}
+    busy(this,true,'合并中…');
+    try{needLib('PDF 工具','PDFLib');
+      var out=await PDFLib.PDFDocument.create(),total=0;
+      for(var i=0;i<session.files.length;i++){
+        setStatus('正在合并第 '+(i+1)+' / '+session.files.length+' 份…',i/session.files.length);
+        var src=await PDFLib.PDFDocument.load(await fileBytes(session.files[i]),{ignoreEncryption:true});
+        var pages=await out.copyPages(src,src.getPageIndices());
+        pages.forEach(function(p){out.addPage(p);});total+=pages.length;
+      }
+      var blob=new Blob([await out.save()],{type:'application/pdf'});
+      setStatus('合并完成，共 '+total+' 页');
+      resultDownload(addOutput('合并-'+stamp()+'.pdf',blob),false);
+    }catch(e){setStatus('');toast('合并失败：可能有 PDF 加密或损坏');}busy(this,false);
+  };
+}
+
+/* ---------- 提取页面 ---------- */
+function parsePages(text,total){
+  var set={},out=[];
+  text.split(/[,，\s]+/).forEach(function(part){
+    if(!part)return;
+    var m=part.match(/^(\d+)\s*[-~—]\s*(\d+)$/);
+    if(m){var a=+m[1],b=+m[2];if(a>b){var t=a;a=b;b=t;}
+      for(var i=a;i<=b;i++)if(i>=1&&i<=total&&!set[i]){set[i]=1;out.push(i);}}
+    else if(/^\d+$/.test(part)){var n=+part;if(n>=1&&n<=total&&!set[n]){set[n]=1;out.push(n);}}
+  });
+  return out.sort(function(a,b){return a-b;});
+}
+function toolExtract(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','只把需要的几页另存成新 PDF','application/pdf',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>要提取的页码</label><input type="text" id="pages" placeholder="比如 1,3-5" inputmode="numeric"></div>'
+    +'<button class="primary" id="go">提取并保存</button>'
+    +'<p class="note">写法：单个页用逗号隔开，连续页用横线，如 1,3-5,8。</p></div>';
+  bindUpload('up',async function(fs){session.pdfFile=fs[0];
+    try{needLib('PDF 工具','PDFLib');
+      var doc=await PDFLib.PDFDocument.load(await fileBytes(fs[0]),{ignoreEncryption:true});
+      session.total=doc.getPageCount();
+      $('#info').innerHTML='<div class="status"><b style="color:var(--text)">'+escHtml(fs[0].name)+'</b><br>共 '+session.total+' 页 · '+fmtSize(fs[0].size)+'</div>';
+      $('#pages').value='1-'+session.total;
+    }catch(e){toast('这个 PDF 打不开，可能加密或损坏');}});
+  $('#go').onclick=async function(){
+    if(!session.pdfFile){toast('先选 PDF');return;}
+    var pages=parsePages($('#pages').value,session.total||0);
+    if(!pages.length){toast('页码不对，检查一下');return;}
+    busy(this,true,'提取中…');
+    try{var src=await PDFLib.PDFDocument.load(await fileBytes(session.pdfFile),{ignoreEncryption:true});
+      var out=await PDFLib.PDFDocument.create();
+      var copied=await out.copyPages(src,pages.map(function(p){return p-1;}));
+      copied.forEach(function(p){out.addPage(p);});
+      var blob=new Blob([await out.save()],{type:'application/pdf'});
+      setStatus('已提取 '+pages.length+' 页：第 '+pages.join('、')+' 页');
+      resultDownload(addOutput('提取页-'+stamp()+'.pdf',blob),false);
+    }catch(e){toast('提取失败，这个 PDF 可能加密');}busy(this,false);
+  };
+}
+
+/* ---------- PDF 逐页转图片 ---------- */
+function toolPdf2Img(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','每一页变成一张 JPG，可逐张下载','application/pdf',false,false)
+    +'<div class="field"><label>清晰度</label>'+segHtml('scale',[['1.5','标准'],['2.5','高清'],['3.5','超清']],'2.5')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<div class="thumb-grid" id="thumbs" style="margin-top:14px"></div></div>';
+  var getScale=bindSeg('scale');
+  bindUpload('up',function(fs){session.pdfFile=fs[0];setStatus('已选 '+fs[0].name+'（'+fmtSize(fs[0].size)+'）');});
+  $('#go').onclick=async function(){
+    if(!session.pdfFile){toast('先选 PDF');return;}
+    busy(this,true,'转换中…');$('#thumbs').innerHTML='';
+    try{var pdf=await openPdfJs(session.pdfFile);
+      for(var i=1;i<=pdf.numPages;i++){
+        setStatus('正在转第 '+i+' / '+pdf.numPages+' 页…',i/pdf.numPages);
+        var r=await renderPdfPage(pdf,i,+getScale());
+        var blob=await canvasBlob(r.canvas,'image/jpeg',0.92);
+        var name='第'+i+'页-'+stamp()+'.jpg';
+        var o=addOutput(name,blob);
+        var fig=document.createElement('figure');
+        fig.innerHTML='<img src="'+o.url+'" alt="第'+i+'页"><figcaption>第 '+i+' 页 · '+fmtSize(blob.size)+'</figcaption>';
+        var btn=document.createElement('button');btn.textContent='下载这页';
+        (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
+        fig.appendChild(btn);$('#thumbs').appendChild(fig);
+      }
+      setStatus('转换完成，共 '+pdf.numPages+' 页，点每页下面的按钮下载；也都进了底部「文件」');
+      toast('转换完成');
+    }catch(e){setStatus('');toast('转换失败，这个 PDF 可能加密或损坏');}busy(this,false);
+  };
+}
+
+/* ---------- 添加水印 ---------- */
+function watermarkPng(text,opacity,rotDeg,size,tile){
+  var c=makeCanvas(1240,1754),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,1240,1754);
+  ctx.fillStyle='rgba(120,120,130,'+opacity+')';
+  ctx.font='700 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  var rad=rotDeg*Math.PI/180;
+  if(tile){
+    var stepX=Math.max(340,ctx.measureText(text).width+180),stepY=300;
+    for(var y=80;y<1850;y+=stepY)for(var x=60;x<1350;x+=stepX){
+      ctx.save();ctx.translate(x,y);ctx.rotate(rad);ctx.fillText(text,0,0);ctx.restore();}
+  }else{
+    ctx.save();ctx.translate(620,877);ctx.rotate(rad);
+    ctx.font='700 '+(size*1.7)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(text,0,0);ctx.restore();
+  }
+  return canvasBlob(c,'image/png');
+}
+function toolWatermark(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','给每一页盖上水印文字','application/pdf',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>水印文字</label><input type="text" id="wm-text" value="仅供内部使用" maxlength="24"></div>'
+    +'<div class="field"><label>铺法</label>'+segHtml('tile',[['tile','满页平铺'],['center','只在中间']],'tile')+'</div>'
+    +'<div class="field"><label>浓度：<span id="op-label">22%</span></label><input type="range" id="opacity" min="6" max="60" value="22"></div>'
+    +'<div class="field"><label>倾斜角度：<span id="rot-label">-30°</span></label><input type="range" id="rot" min="-60" max="60" value="-30"></div>'
+    +'<button class="primary" id="go">加上水印</button></div>';
+  var getTile=bindSeg('tile');
+  $('#opacity').oninput=function(){$('#op-label').textContent=this.value+'%';};
+  $('#rot').oninput=function(){$('#rot-label').textContent=this.value+'°';};
+  bindUpload('up',function(fs){session.pdfFile=fs[0];
+    $('#info').innerHTML='<div class="status">已选：'+escHtml(fs[0].name)+' · '+fmtSize(fs[0].size)+'</div>';});
+  $('#go').onclick=async function(){
+    if(!session.pdfFile){toast('先选 PDF');return;}
+    var text=$('#wm-text').value.trim();if(!text){toast('先写水印文字');return;}
+    busy(this,true,'处理中…');
+    try{needLib('PDF 工具','PDFLib');
+      var doc=await PDFLib.PDFDocument.load(await fileBytes(session.pdfFile),{ignoreEncryption:true});
+      var png=await watermarkPng(text,$('#opacity').value/100,+$('#rot').value,64,getTile()==='tile');
+      var emb=await doc.embedPng(await png.arrayBuffer());
+      var pages=doc.getPages();
+      pages.forEach(function(page,i){
+        setStatus('正在盖第 '+(i+1)+' / '+pages.length+' 页…',(i+1)/pages.length);
+        var s=page.getSize();
+        page.drawImage(emb,{x:0,y:0,width:s.width,height:s.height});
+      });
+      var blob=new Blob([await doc.save()],{type:'application/pdf'});
+      setStatus('完成，共 '+pages.length+' 页都盖上了「'+text+'」');
+      resultDownload(addOutput('水印版-'+stamp()+'.pdf',blob),false);
+    }catch(e){setStatus('');toast('处理失败，这个 PDF 可能加密');}busy(this,false);
+  };
+}
+
+/* ---------- 压缩 PDF ---------- */
+function toolCompress(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','扫描件、图片型 PDF 压缩效果最明显','application/pdf',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>压缩程度</label>'+segHtml('level',[['clear','清晰优先'],['mid','均衡'],['small','最小体积']],'mid')+'</div>'
+    +'<button class="primary" id="go">开始压缩</button>'
+    +'<p class="note">原理：把每一页重新编码成图片再合成。文字会变成图片、不能复制选中，原件请留好。</p></div>';
+  var getLevel=bindSeg('level');
+  bindUpload('up',function(fs){session.pdfFile=fs[0];
+    $('#info').innerHTML='<div class="status">已选：'+escHtml(fs[0].name)+' · 原大小 '+fmtSize(fs[0].size)+'</div>';});
+  $('#go').onclick=async function(){
+    if(!session.pdfFile){toast('先选 PDF');return;}
+    busy(this,true,'压缩中…');
+    try{needLib('PDF 工具','PDFLib');
+      var cfg={clear:[1.8,0.82],mid:[1.35,0.68],small:[1.0,0.52]}[getLevel()];
+      var pdf=await openPdfJs(session.pdfFile);
+      var out=await PDFLib.PDFDocument.create();
+      for(var i=1;i<=pdf.numPages;i++){
+        setStatus('正在压缩第 '+i+' / '+pdf.numPages+' 页…',i/pdf.numPages);
+        var page=await pdf.getPage(i);
+        var vp1=page.getViewport({scale:1});
+        var r=await renderPdfPage(pdf,i,cfg[0]);
+        var jpg=await canvasBlob(r.canvas,'image/jpeg',cfg[1]);
+        var emb=await out.embedJpg(await jpg.arrayBuffer());
+        var pg=out.addPage([vp1.width,vp1.height]);
+        pg.drawImage(emb,{x:0,y:0,width:vp1.width,height:vp1.height});
+      }
+      var blob=new Blob([await out.save()],{type:'application/pdf'});
+      var pct=Math.round((1-blob.size/session.pdfFile.size)*100);
+      setStatus('原大小 '+fmtSize(session.pdfFile.size)+' → 压缩后 '+fmtSize(blob.size)+(pct>0?'，小了 '+pct+'%':'，没压小（原文件已经很精简）'));
+      resultDownload(addOutput('压缩版-'+stamp()+'.pdf',blob),false);
+    }catch(e){setStatus('');toast('压缩失败，这个 PDF 可能加密或损坏');}busy(this,false);
+  };
+}
+
+/* ---------- 提取文字 OCR ---------- */
+function toolOcr(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片或 PDF</h3>'
+    +uploadHtml('up','选择图片 / PDF','把图上的中文认出来，可复制、可存 TXT','image/*,application/pdf',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<button class="primary" id="go">开始提取文字</button>'
+    +'<p class="note">第一次提取要下载中文识别包（几 MB，只下工具、不上传你的图），需要联网，稍等一会儿。之后识别都在本机完成。照片越正、越清晰，认得越准。</p>'
+    +'<div class="field" id="out-area" style="display:none"><label>提取结果（可直接改）</label>'
+    +'<textarea id="ocr-text" placeholder="识别出的文字会出现在这里"></textarea></div>'
+    +'<div class="row" id="out-btns" style="display:none"><button class="ghost-btn" id="copy">复制文字</button><button class="ghost-btn" id="save-txt">存成 TXT</button></div>'
+    +'</div>';
+  bindUpload('up',function(fs){session.file=fs[0];
+    $('#info').innerHTML='<div class="status">已选：'+escHtml(fs[0].name)+' · '+fmtSize(fs[0].size)+'</div>';});
+  async function ocrCanvas(canvas,label){
+    needLib('文字识别工具','Tesseract');
+    var res=await Tesseract.recognize(canvas,'chi_sim+eng',{
+      logger:function(m){
+        if(m.status==='loading tesseract core'||m.status==='initializing tesseract')setStatus(label+'：正在准备识别工具…',0.1);
+        else if(m.status==='loading language traineddata')setStatus(label+'：正在下载中文识别包 '+Math.round((m.progress||0)*100)+'%',0.1+(m.progress||0)*0.3);
+        else if(m.status==='recognizing text')setStatus(label+'：正在识别 '+Math.round((m.progress||0)*100)+'%',0.4+(m.progress||0)*0.6);
+      }});
+    return (res.data.text||'').trim();
+  }
+  $('#go').onclick=async function(){
+    if(!session.file){toast('先选图片或 PDF');return;}
+    busy(this,true,'提取中…');
+    try{
+      var f=session.file,text='';
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+        setStatus('正在打开 PDF…',0.1);
+        var pdf=await openPdfJs(f);
+        var parts=[];
+        for(var i=1;i<=pdf.numPages;i++){
+          var page=await pdf.getPage(i);
+          var tc=await page.getTextContent();
+          var t=tc.items.map(function(it){return it.str;}).join('');
+          if(t.trim().length>10){parts.push(t.trim());setStatus('第 '+i+' 页是电子版，直接读到了文字',i/pdf.numPages);}
+          else{
+            var r=await renderPdfPage(pdf,i,2);
+            parts.push(await ocrCanvas(r.canvas,'第 '+i+' / '+pdf.numPages+' 页'));
+          }
+        }
+        text=parts.join('\n\n');
+      }else{
+        var img=await loadImage(f);
+        var s=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
+        var c=makeCanvas(img.naturalWidth*s,img.naturalHeight*s);
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        text=await ocrCanvas(c,'图片');
+      }
+      $('#out-area').style.display='block';$('#out-btns').style.display='flex';
+      $('#ocr-text').value=text||'（没认出文字，换一张更清晰、正对着拍的图试试）';
+      setStatus(text?'提取完成，共 '+text.length+' 个字，核对一下再用':'没认出文字');
+      $('#ocr-text').scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(e){setStatus('');toast(e.message||'提取失败，检查网络后重试');}
+    busy(this,false);
+  };
+  $('#copy').onclick=async function(){
+    var t=$('#ocr-text').value;
+    try{await navigator.clipboard.writeText(t);toast('已复制');}
+    catch(e){$('#ocr-text').select();document.execCommand('copy');toast('已复制');}
+  };
+  $('#save-txt').onclick=function(){
+    var blob=new Blob([$('#ocr-text').value],{type:'text/plain;charset=utf-8'});
+    resultDownload(addOutput('提取文字-'+stamp()+'.txt',blob),false);
+  };
+}
+
+/* ---------- 格式转换：通用 ---------- */
+function baseName(name){return (name||'文件').replace(/\.[^.]+$/,'')||'文件';}
+function extOf(name){var m=/\.([^.]+)$/.exec(name||'');return m?m[1].toLowerCase():'';}
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sanitizeHtml(html){
+  var doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  var bad='script,style,iframe,object,embed,form,input,button,textarea,select,link,meta,base,svg,math,video,audio,source,track,frame,frameset,title';
+  doc.querySelectorAll(bad).forEach(function(el){el.remove();});
+  doc.querySelectorAll('*').forEach(function(el){
+    Array.prototype.slice.call(el.attributes).forEach(function(attr){
+      var n=attr.name.toLowerCase(),v=attr.value.trim();
+      if(n.indexOf('on')===0||n==='srcdoc'||n==='style'||n==='formaction'||n==='xlink:href')el.removeAttribute(attr.name);
+      else if((n==='href'||n==='src'||n==='action')&&!/^(https?:|mailto:|data:image\/|#)/i.test(v))el.removeAttribute(attr.name);
+    });
+  });
+  return doc.body?doc.body.innerHTML:'';
+}
+function loadScriptOnce(src){return new Promise(function(res,rej){
+  if(document.querySelector('script[src="'+src+'"]')){res();return;}
+  var sc=document.createElement('script');sc.src=src;sc.onload=function(){res();};
+  sc.onerror=function(){rej(new Error('组件下载失败，检查网络后重试'));};document.head.appendChild(sc);});}
+async function ensureHeic(file){
+  if(!/hei[cf]$/i.test(extOf(file.name))&&file.type!=='image/heic'&&file.type!=='image/heif')return file;
+  setStatus('正在加载 HEIC 解码组件（只下工具，不上传照片）…',0.15);
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+  if(!window.heic2any)throw new Error('HEIC 解码组件没加载成功');
+  setStatus('正在解码 HEIC 照片，稍等…',0.4);
+  var out=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.92});
+  var blob=Array.isArray(out)?out[0]:out;
+  return new File([blob],baseName(file.name)+'.jpg',{type:'image/jpeg'});
+}
+/* BMP 编码（24 位） */
+function bmpBlob(canvas){
+  var w=canvas.width,h=canvas.height;
+  var ctx=canvas.getContext('2d');var data=ctx.getImageData(0,0,w,h).data;
+  var rowSize=Math.floor((24*w+31)/32)*4,imgSize=rowSize*h,fileSize=54+imgSize;
+  var buf=new ArrayBuffer(fileSize),v=new DataView(buf),u=new Uint8Array(buf);
+  u[0]=0x42;u[1]=0x4D;v.setUint32(2,fileSize,true);v.setUint32(10,54,true);
+  v.setUint32(14,40,true);v.setInt32(18,w,true);v.setInt32(22,h,true);
+  v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,imgSize,true);
+  for(var y=0;y<h;y++){var srcY=h-1-y,rowOff=54+y*rowSize;
+    for(var x=0;x<w;x++){var i=(srcY*w+x)*4,o=rowOff+x*3;
+      var a=data[i+3]/255;
+      u[o]=Math.round(data[i+2]*a+255*(1-a));
+      u[o+1]=Math.round(data[i+1]*a+255*(1-a));
+      u[o+2]=Math.round(data[i]*a+255*(1-a));}}
+  return new Blob([buf],{type:'image/bmp'});
+}
+/* GIF 编码（单帧，中位切割调色板 + LZW） */
+function gifBytes(w,h,rgba){
+  var hasAlpha=false;
+  for(var i=3;i<rgba.length;i+=4)if(rgba[i]<128){hasAlpha=true;break;}
+  var maxColors=hasAlpha?255:256;
+  var samples=[];
+  var step=Math.max(1,Math.floor(w*h/60000));
+  for(var p=0;p<w*h;p+=step){var j=p*4;if(rgba[j+3]>=128)samples.push([rgba[j],rgba[j+1],rgba[j+2]]);}
+  if(!samples.length)samples=[[255,255,255]];
+  var boxes=[samples];
+  while(boxes.length<maxColors){
+    var bi=-1,bestRange=-1,bestCh=0;
+    for(var b=0;b<boxes.length;b++){var box=boxes[b];if(box.length<2)continue;
+      for(var ch=0;ch<3;ch++){var mn=255,mx=0;
+        for(var k=0;k<box.length;k++){var val=box[k][ch];if(val<mn)mn=val;if(val>mx)mx=val;}
+        if(mx-mn>bestRange){bestRange=mx-mn;bi=b;bestCh=ch;}}}
+    if(bi<0||bestRange===0)break;
+    var target=boxes.splice(bi,1)[0];
+    target.sort(function(a,b2){return a[bestCh]-b2[bestCh];});
+    var mid=Math.floor(target.length/2);
+    boxes.push(target.slice(0,mid));boxes.push(target.slice(mid));
+  }
+  var palette=boxes.map(function(box){
+    var r=0,g=0,bl=0;box.forEach(function(c){r+=c[0];g+=c[1];bl+=c[2];});
+    return [Math.round(r/box.length),Math.round(g/box.length),Math.round(bl/box.length)];});
+  while(palette.length<256)palette.push([0,0,0]);
+  var transIndex=hasAlpha?255:-1;
+  var cache={},indices=new Uint8Array(w*h);
+  for(var q=0;q<w*h;q++){var o=q*4;
+    if(rgba[o+3]<128){indices[q]=transIndex;continue;}
+    var key=((rgba[o]>>3)<<10)|((rgba[o+1]>>3)<<5)|(rgba[o+2]>>3);
+    var idx=cache[key];
+    if(idx===undefined){var bd=1e12;idx=0;
+      for(var c2=0;c2<boxes.length;c2++){var pc=palette[c2];
+        var d=(rgba[o]-pc[0])*(rgba[o]-pc[0])+(rgba[o+1]-pc[1])*(rgba[o+1]-pc[1])+(rgba[o+2]-pc[2])*(rgba[o+2]-pc[2]);
+        if(d<bd){bd=d;idx=c2;}}
+      cache[key]=idx;}
+    indices[q]=idx;}
+  var out=[];
+  function pushStr(s2){for(var i2=0;i2<s2.length;i2++)out.push(s2.charCodeAt(i2));}
+  function push16(n){out.push(n&255,(n>>8)&255);}
+  pushStr('GIF89a');push16(w);push16(h);out.push(0xF7,0,0);
+  palette.forEach(function(c3){out.push(c3[0],c3[1],c3[2]);});
+  if(hasAlpha){out.push(0x21,0xF9,4,1,0,0,transIndex,0);}
+  out.push(0x2C);push16(0);push16(0);push16(w);push16(h);out.push(0);
+  out.push(8);
+  /* LZW */
+  var clear=256,eoi=257;
+  var dict,nextCode,codeSize,bitBuf=0,bitCnt=0,block=[];
+  function emit(code){
+    bitBuf|=code<<bitCnt;bitCnt+=codeSize;
+    while(bitCnt>=8){block.push(bitBuf&255);bitBuf>>=8;bitCnt-=8;
+      if(block.length===255){out.push(255);for(var i3=0;i3<255;i3++)out.push(block[i3]);block=[];}}}
+  function resetDict(){dict=new Map();nextCode=258;codeSize=9;}
+  resetDict();emit(clear);
+  var prefix=indices[0];
+  for(var n=1;n<indices.length;n++){
+    var k2=indices[n],key2=prefix*256+k2;
+    if(dict.has(key2)){prefix=dict.get(key2);}
+    else{
+      emit(prefix);
+      if(nextCode<4096){
+        dict.set(key2,nextCode);nextCode++;
+        if(nextCode-1===(1<<codeSize)&&codeSize<12)codeSize++;
+      }else{emit(clear);resetDict();}
+      prefix=k2;
+    }
+  }
+  emit(prefix);emit(eoi);
+  if(bitCnt>0)block.push(bitBuf&255);
+  if(block.length){out.push(block.length);for(var i4=0;i4<block.length;i4++)out.push(block[i4]);}
+  out.push(0,0x3B);
+  return new Uint8Array(out);
+}
+function gifBlob(canvas){
+  var ctx=canvas.getContext('2d');
+  var data=ctx.getImageData(0,0,canvas.width,canvas.height);
+  return new Blob([gifBytes(canvas.width,canvas.height,data.data)],{type:'image/gif'});
+}
+async function convertImageFile(file,target,quality){
+  var decoded=await ensureHeic(file);
+  var img=await loadImage(decoded);
+  var maxSide=(target==='gif')?1200:4096;
+  var s=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  var c=makeCanvas(img.naturalWidth*s,img.naturalHeight*s);
+  var ctx=c.getContext('2d');
+  if(target==='jpg'||target==='bmp'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
+  ctx.drawImage(img,0,0,c.width,c.height);
+  if(target==='bmp')return bmpBlob(c);
+  if(target==='gif')return gifBlob(c);
+  var mime={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[target];
+  var blob=await canvasBlob(c,mime,quality);
+  if(blob&&target==='webp'&&blob.type!=='image/webp')
+    throw new Error('这个浏览器不支持导出 WebP，换 JPG 或 PNG');
+  return blob;
+}
+
+/* ---------- 图片格式转换 ---------- */
+function toolFmtImg(){
+  session.items=[];
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片（可批量）</h3>'
+    +uploadHtml('up','选择图片','支持 JPG、PNG、WebP、GIF、BMP、HEIC 等，转成下面选的格式','image/*,.heic,.heif',true,false)
+    +'<div id="list" style="margin-top:10px"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['jpg','JPG'],['png','PNG'],['webp','WebP'],['gif','GIF'],['bmp','BMP']],'jpg')+'</div>'
+    +'<div class="field"><label>质量（JPG/WebP）：<span id="q-label">90%</span></label><input type="range" id="q" min="40" max="98" value="90"></div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<p class="note">说明：GIF 只保留第一帧（动图会变成静图），且最宽压到 1200 像素；BMP 体积大；JPG/BMP 不保留透明底（填白）。HEIC 会先在本机解码，个别机型拍的 HEIC 可能解不开，失败会提示。成品逐张下载，也都进底部「文件」。</p>'
+    +'<div class="thumb-grid" id="thumbs" style="margin-top:14px"></div></div>';
+  var getTarget=bindSeg('target');
+  $('#q').oninput=function(){$('#q-label').textContent=this.value+'%';};
+  function renderList(){
+    var el=$('#list');
+    if(!session.items.length){el.innerHTML='';return;}
+    el.innerHTML='<div class="file-list">'+session.items.map(function(it,i){
+      var thumb=it.preview?'<img src="'+it.preview+'" alt="">':'<span class="icon sm" style="background:#e1efff;color:#007aff">'+icon('image',24)+'</span>';
+      return '<div class="file-item">'+thumb+'<div class="meta"><div class="name">'+(i+1)+'. '+escHtml(it.file.name)+'</div><div class="size">'+fmtSize(it.file.size)+(it.note?' · '+it.note:'')+'</div></div>'
+        +'<button class="mini-btn del" data-del="'+i+'" aria-label="删除">×</button></div>';}).join('')+'</div>';
+    $$('[data-del]',el).forEach(function(b){b.onclick=function(){session.items.splice(+b.getAttribute('data-del'),1);renderList();};});
+    setStatus('已选 '+session.items.length+' 张');
+  }
+  bindUpload('up',async function(fs){
+    for(var i=0;i<fs.length;i++){
+      var f=fs[i],item={file:f,preview:null,note:''};
+      session.items.push(item);
+      if(/hei[cf]$/i.test(extOf(f.name))){item.note='HEIC，转换时解码';}
+      else if(f.type.indexOf('image/')===0){item.preview=URL.createObjectURL(f);}
+    }
+    renderList();
+  });
+  $('#go').onclick=async function(){
+    if(!session.items.length){toast('先选图片');return;}
+    busy(this,true,'转换中…');$('#thumbs').innerHTML='';
+    var target=getTarget(),quality=$('#q').value/100,ok=0,fail=[];
+    for(var i=0;i<session.items.length;i++){
+      var f=session.items[i].file;
+      setStatus('正在转第 '+(i+1)+' / '+session.items.length+' 张：'+f.name,(i+0.3)/session.items.length);
+      try{
+        var blob=await convertImageFile(f,target,quality);
+        var name=baseName(f.name)+'.'+target;
+        var o=addOutput(name,blob);ok++;
+        var fig=document.createElement('figure');
+        fig.innerHTML='<img src="'+o.url+'" alt=""><figcaption>'+escHtml(name)+' · '+fmtSize(blob.size)+'</figcaption>';
+        var btn=document.createElement('button');btn.textContent='下载这张';
+        (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
+        fig.appendChild(btn);$('#thumbs').appendChild(fig);
+      }catch(e){fail.push(f.name+'（'+(e.message||'失败')+'）');}
+    }
+    setStatus('转换完成：成功 '+ok+' 张'+(fail.length?'；失败 '+fail.length+' 张：'+fail.join('；'):'')+'。成品在上面逐张下载，也进了底部「文件」');
+    busy(this,false);
+  };
+}
+
+/* ---------- 图片转 PDF（格式转换） ---------- */
+function toolFmtImgPdf(){
+  session.files=[];
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择图片</h3>'
+    +uploadHtml('up','选择图片（可多选）','JPG、PNG、WebP、HEIC 等，每张一页合成 PDF','image/*,.heic,.heif',true,false)
+    +'<div id="list" style="margin-top:8px"></div>'
+    +'<div class="field"><label>页面大小</label>'+segHtml('page',[['a4','A4 纸'],['fit','跟图片一样']],'a4')+'</div>'
+    +'<button class="primary" id="go">转成 PDF</button></div>';
+  var getPage=bindSeg('page');
+  function rerender(){renderFileList('list',session.files,rerender);setStatus(session.files.length?'已选 '+session.files.length+' 张，可用 ↑↓ 调顺序':'');}
+  bindUpload('up',function(fs){session.files=session.files.concat(fs);rerender();});
+  $('#go').onclick=async function(){
+    if(!session.files.length){toast('先选图片');return;}
+    busy(this,true,'转换中…');
+    try{
+      var decoded=[];
+      for(var i=0;i<session.files.length;i++)decoded.push(await ensureHeic(session.files[i]));
+      var blob=await imagesToPdf(decoded,'color',getPage(),function(p,m){setStatus(m,p);});
+      setStatus('');
+      resultDownload(addOutput('图片转PDF-'+stamp()+'.pdf',blob),false);
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+}
+
+/* ---------- PDF 转图片（格式转换） ---------- */
+function toolFmtPdfImg(){
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PDF</h3>'
+    +uploadHtml('up','选择 PDF 文件','每一页转成一张图片，逐张下载','application/pdf',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['jpg','JPG'],['png','PNG'],['webp','WebP']],'jpg')+'</div>'
+    +'<div class="field"><label>清晰度</label>'+segHtml('scale',[['1.5','标准'],['2.5','高清'],['3.5','超清']],'2.5')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<div class="thumb-grid" id="thumbs" style="margin-top:14px"></div></div>';
+  var getTarget=bindSeg('target'),getScale=bindSeg('scale');
+  bindUpload('up',function(fs){session.pdfFile=fs[0];
+    $('#info').innerHTML='<div class="status">已选：'+escHtml(fs[0].name)+' · '+fmtSize(fs[0].size)+'</div>';});
+  $('#go').onclick=async function(){
+    if(!session.pdfFile){toast('先选 PDF');return;}
+    busy(this,true,'转换中…');$('#thumbs').innerHTML='';
+    try{
+      var target=getTarget(),mime={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[target];
+      var pdf=await openPdfJs(session.pdfFile);
+      for(var i=1;i<=pdf.numPages;i++){
+        setStatus('正在转第 '+i+' / '+pdf.numPages+' 页…',i/pdf.numPages);
+        var r=await renderPdfPage(pdf,i,+getScale());
+        var blob=await canvasBlob(r.canvas,mime,0.92);
+        if(target==='webp'&&blob.type!=='image/webp')throw new Error('这个浏览器不支持导出 WebP，换 JPG 或 PNG');
+        var name=baseName(session.pdfFile.name)+'-第'+i+'页.'+target;
+        var o=addOutput(name,blob);
+        var fig=document.createElement('figure');
+        fig.innerHTML='<img src="'+o.url+'" alt="第'+i+'页"><figcaption>第 '+i+' 页 · '+fmtSize(blob.size)+'</figcaption>';
+        var btn=document.createElement('button');btn.textContent='下载这页';
+        (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
+        fig.appendChild(btn);$('#thumbs').appendChild(fig);
+      }
+      setStatus('转换完成，共 '+pdf.numPages+' 页，逐张下载；也都进了底部「文件」');
+    }catch(e){setStatus('');toast(e.message||'转换失败，这个 PDF 可能加密或损坏');}
+    busy(this,false);
+  };
+}
+
+/* ---------- CSV / 表格小工具 ---------- */
+function parseCsv(text){
+  var rows=[],row=[],cur='',inQ=false;
+  text=String(text).replace(/^\uFEFF/,'');
+  for(var i=0;i<text.length;i++){var ch=text[i];
+    if(inQ){
+      if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}
+      else cur+=ch;
+    }else if(ch==='"')inQ=true;
+    else if(ch===','){row.push(cur);cur='';}
+    else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+    else if(ch!=='\r')cur+=ch;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(function(r){return r.length>1||String(r[0]).trim()!=='';});
+}
+function toCsv(rows){
+  return rows.map(function(r){return r.map(function(c){
+    var s=String(c==null?'':c);
+    return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\r\n');
+}
+function rowsToHtmlTable(rows){
+  if(!rows.length)return '<p>（空表）</p>';
+  var h='<table><thead><tr>'+rows[0].map(function(c){return '<th>'+escHtml(c)+'</th>';}).join('')+'</tr></thead><tbody>';
+  rows.slice(1).forEach(function(r){h+='<tr>'+r.map(function(c){return '<td>'+escHtml(c)+'</td>';}).join('')+'</tr>';});
+  return h+'</tbody></table>';
+}
+function rowsToMdTable(rows){
+  if(!rows.length)return '';
+  function line(r){return '| '+r.map(function(c){return String(c==null?'':c).replace(/\|/g,'\\|').replace(/\n/g,' ');}).join(' | ')+' |';}
+  var out=[line(rows[0]),'| '+rows[0].map(function(){return '---';}).join(' | ')+' |'];
+  rows.slice(1).forEach(function(r){out.push(line(r));});
+  return out.join('\n');
+}
+function rowsToJson(rows){
+  if(!rows.length)return '[]';
+  var head=rows[0].map(function(c,i){return String(c||('列'+(i+1)));});
+  var arr=rows.slice(1).map(function(r){var o={};head.forEach(function(k,i){o[k]=r[i]==null?'':r[i];});return o;});
+  return JSON.stringify(arr,null,2);
+}
+function jsonToRows(text){
+  var data=JSON.parse(text);
+  if(!Array.isArray(data))throw new Error('JSON 转表格需要最外层是数组，如 [{"姓名":"张三"}]');
+  if(!data.length)return [];
+  if(typeof data[0]!=='object'||data[0]===null)return [['值']].concat(data.map(function(v){return [v];}));
+  var keys=[];
+  data.forEach(function(o){Object.keys(o||{}).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
+  var rows=[keys];
+  data.forEach(function(o){rows.push(keys.map(function(k){
+    var v=o?o[k]:'';return (v!=null&&typeof v==='object')?JSON.stringify(v):(v==null?'':v);}));});
+  return rows;
+}
+
+/* ---------- Word 转换 ---------- */
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+async function textToDocxBlob(blocks){
+  needLib('打包组件','JSZip');
+  var body=blocks.map(function(b){
+    var style=b.level?'Heading'+Math.min(3,b.level):'Normal';
+    var runs=String(b.text||'').split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map(function(part){
+      var bold=/^\*\*[^*]+\*\*$/.test(part);
+      var t=bold?part.slice(2,-2):part;
+      return '<w:r>'+(bold?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+xmlEsc(t)+'</w:t></w:r>';
+    }).join('');
+    return '<w:p><w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>'+runs+'</w:p>';
+  }).join('');
+  var documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    +body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
+  var stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    +'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="24"/></w:rPr></w:style>'
+    +[1,2,3].map(function(n){return '<w:style w:type="paragraph" w:styleId="Heading'+n+'"><w:name w:val="heading '+n+'"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="'+(36-n*4)+'"/></w:rPr></w:style>';}).join('')
+    +'</w:styles>';
+  var zip=new JSZip();
+  zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    +'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  zip.file('word/document.xml',documentXml);
+  zip.file('word/styles.xml',stylesXml);
+  return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function mdToBlocks(md){
+  return String(md).split(/\n/).map(function(line){
+    var m=/^(#{1,3})\s+(.*)$/.exec(line.trim());
+    if(m)return {level:m[1].length,text:m[2]};
+    return {level:0,text:line.replace(/^[-*]\s+/,'• ')};
+  }).filter(function(b){return b.text.trim()!=='';});
+}
+async function htmlToPdfBlob(html,title){
+  needLib('排版组件','html2canvas');needLib('PDF 工具','PDFLib');
+  var holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;padding:56px 64px;font-size:16px;line-height:1.75;font-family:"PingFang SC","Microsoft YaHei",sans-serif;';
+  holder.innerHTML='<h1 style="font-size:24px;margin:0 0 18px">'+escHtml(title||'')+'</h1>'+sanitizeHtml(html);
+  holder.querySelectorAll('img').forEach(function(img){img.style.maxWidth='100%';});
+  holder.querySelectorAll('table').forEach(function(t){t.style.borderCollapse='collapse';});
+  holder.querySelectorAll('td,th').forEach(function(td){td.style.border='1px solid #ccc';td.style.padding='6px 10px';});
+  document.body.appendChild(holder);
+  try{
+    var canvas=await html2canvas(holder,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+    var doc=await PDFLib.PDFDocument.create();
+    var pageW=595.28,pageH=841.89;
+    var pxPerPage=Math.floor(canvas.width*pageH/pageW);
+    for(var y=0;y<canvas.height;y+=pxPerPage){
+      var sliceH=Math.min(pxPerPage,canvas.height-y);
+      var c=makeCanvas(canvas.width,sliceH);
+      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(canvas,0,y,canvas.width,sliceH,0,0,canvas.width,sliceH);
+      var jpg=await canvasBlob(c,'image/jpeg',0.92);
+      var emb=await doc.embedJpg(await jpg.arrayBuffer());
+      var drawH=pageW*sliceH/canvas.width;
+      var page=doc.addPage([pageW,pageH]);
+      page.drawImage(emb,{x:0,y:pageH-drawH,width:pageW,height:drawH});
+      setStatus('正在生成 PDF 第 '+doc.getPageCount()+' 页…',Math.min(1,(y+sliceH)/canvas.height));
+    }
+    return new Blob([await doc.save()],{type:'application/pdf'});
+  }finally{holder.remove();}
+}
+function toolFmtWord(){
+  session.file=null;session.kind=null;session.html='';session.text='';
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择文件</h3>'
+    +uploadHtml('up','选择 Word / PDF / 文本文件','docx 转 PDF/文本/网页；PDF、TXT、Markdown 也可转成 Word','.docx,.pdf,.txt,.md,.markdown,.html,.htm',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field"><label>转成</label><div class="seg" id="target"></div></div>'
+    +'<div id="preview" style="margin-top:12px"></div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<p class="note">说明：只支持 .docx，不支持老式 .doc；复杂排版、页眉页脚、批注转 PDF 时可能走样，PDF 里的文字会变成图片（不能复制）。PDF 转 Word 只抽电子版文字，扫描版 PDF 请先用「提取文字」。加密文件转不了。</p></div>';
+  var target='pdf';
+  function setTargets(list){
+    target=list[0][0];
+    $('#target').innerHTML=list.map(function(o,i){
+      return '<button data-v="'+o[0]+'" class="'+(i===0?'on':'')+'">'+o[1]+'</button>';}).join('');
+    $$('#target button').forEach(function(b){b.onclick=function(){
+      $$('#target button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');target=b.getAttribute('data-v');};});
+  }
+  setTargets([['pdf','PDF'],['txt','纯文本'],['html','网页 HTML'],['md','Markdown']]);
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.file=f;var ext=extOf(f.name);
+    $('#preview').innerHTML='';setStatus('正在打开…',0.3);
+    try{
+      if(ext==='docx'){
+        needLib('Word 组件','mammoth');
+        session.kind='docx';
+        var buf=await f.arrayBuffer();
+        var htmlRes=await mammoth.convertToHtml({arrayBuffer:buf});
+        var textRes=await mammoth.extractRawText({arrayBuffer:buf});
+        session.html=htmlRes.value;session.text=textRes.value;
+        setTargets([['pdf','PDF'],['txt','纯文本'],['html','网页 HTML'],['md','Markdown']]);
+        $('#preview').innerHTML='<div class="preview-box">'+sanitizeHtml(session.html)+'</div>';
+      }else if(ext==='pdf'){
+        session.kind='pdf';
+        var pdf=await openPdfJs(f),parts=[];
+        for(var i=1;i<=pdf.numPages;i++){
+          var page=await pdf.getPage(i),tc=await page.getTextContent();
+          var lines={},order=[];
+          tc.items.forEach(function(it){
+            var y=Math.round(it.transform[5]);
+            if(!lines[y]){lines[y]=[];order.push(y);}
+            lines[y].push(it.str);});
+          order.sort(function(a,b){return b-a;});
+          parts.push(order.map(function(y){return lines[y].join('');}).join('\n'));
+        }
+        session.text=parts.join('\n\n');session.html='';
+        setTargets([['docx','Word 文档'],['txt','纯文本']]);
+        $('#preview').innerHTML='<div class="preview-box" style="white-space:pre-wrap">'+escHtml(session.text.slice(0,6000)||'（没抽到文字，可能是扫描版 PDF，请用「提取文字」）')+'</div>';
+      }else{
+        session.kind=ext;
+        session.text=await f.text();session.html='';
+        setTargets([['docx','Word 文档'],['pdf','PDF']]);
+        $('#preview').innerHTML='<div class="preview-box" style="white-space:pre-wrap">'+escHtml(session.text.slice(0,6000))+'</div>';
+      }
+      $('#info').innerHTML='<div class="status">已选：'+escHtml(f.name)+' · '+fmtSize(f.size)+'</div>';
+      setStatus('预览在上面，选好目标格式点转换');
+    }catch(e){setStatus('');toast(e.message||'文件打不开，可能加密或损坏');}
+  });
+  $('#go').onclick=async function(){
+    if(!session.file){toast('先选文件');return;}
+    busy(this,true,'转换中…');
+    try{
+      var name=baseName(session.file.name),blob,outName;
+      if(target==='pdf'){
+        var html=session.kind==='docx'?session.html
+          :session.text.split(/\n\s*\n/).map(function(p){return '<p>'+escHtml(p).replace(/\n/g,'<br>')+'</p>';}).join('');
+        blob=await htmlToPdfBlob(html,name);outName=name+'.pdf';
+      }else if(target==='txt'){
+        blob=new Blob([session.text],{type:'text/plain;charset=utf-8'});outName=name+'.txt';
+      }else if(target==='html'){
+        var full='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+escHtml(name)+'</title>'
+          +'<style>body{font-family:sans-serif;line-height:1.75;max-width:800px;margin:40px auto;padding:0 20px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 10px}</style></head><body>'
+          +sanitizeHtml(session.html)+'</body></html>';
+        blob=new Blob([full],{type:'text/html;charset=utf-8'});outName=name+'.html';
+      }else if(target==='md'){
+        needLib('转换组件','TurndownService');
+        var md=new TurndownService({headingStyle:'atx'}).turndown(sanitizeHtml(session.html));
+        blob=new Blob([md],{type:'text/markdown;charset=utf-8'});outName=name+'.md';
+      }else if(target==='docx'){
+        var blocks=(session.kind==='md'||session.kind==='markdown')?mdToBlocks(session.text)
+          :session.text.split(/\n/).filter(function(l){return l.trim();}).map(function(l){return {level:0,text:l};});
+        if(!blocks.length)throw new Error('没有可转换的文字');
+        blob=await textToDocxBlob(blocks);outName=name+'.docx';
+      }
+      setStatus('');
+      resultDownload(addOutput(outName,blob),false);
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+}
+
+/* ---------- Excel 转换 ---------- */
+function toolFmtExcel(){
+  session.file=null;session.wb=null;session.sheet='';
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择表格文件</h3>'
+    +uploadHtml('up','选择 Excel / CSV','xlsx、xls、csv 都可，互转或转文本/JSON','.xlsx,.xls,.csv',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="field" id="sheet-field" style="display:none"><label>工作表</label><select id="sheet"></select></div>'
+    +'<div id="preview" style="margin-top:12px"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['csv','CSV'],['xlsx','Excel xlsx'],['txt','纯文本'],['json','JSON'],['html','网页表格']],'csv')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<p class="note">说明：转 CSV/文本/JSON 只转选中的一张工作表；公式只保留计算结果，图表、图片、宏不保留。加密表格转不了。</p></div>';
+  var getTarget=bindSeg('target');
+  function currentRows(){
+    var ws=session.wb.Sheets[session.sheet];
+    return XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+  }
+  function renderPreview(){
+    var rows=currentRows();
+    $('#preview').innerHTML='<div class="status">共 '+rows.length+' 行，预览前 30 行：</div>'
+      +'<div class="preview-box" style="margin-top:8px">'+rowsToHtmlTable(rows.slice(0,30))+'</div>';
+  }
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.file=f;setStatus('正在打开…',0.3);
+    try{
+      needLib('表格组件','XLSX');
+      var buf=await f.arrayBuffer();
+      session.wb=XLSX.read(buf,{type:'array',codepage:65001});
+      session.sheet=session.wb.SheetNames[0];
+      var sel=$('#sheet');
+      sel.innerHTML=session.wb.SheetNames.map(function(n){return '<option>'+escHtml(n)+'</option>';}).join('');
+      $('#sheet-field').style.display=session.wb.SheetNames.length>1?'block':'none';
+      sel.onchange=function(){session.sheet=sel.value;renderPreview();};
+      $('#info').innerHTML='<div class="status">已选：'+escHtml(f.name)+' · '+fmtSize(f.size)+' · '+session.wb.SheetNames.length+' 张工作表</div>';
+      renderPreview();setStatus('');
+    }catch(e){setStatus('');toast('表格打不开，可能加密或损坏');}
+  });
+  $('#go').onclick=function(){
+    if(!session.wb){toast('先选表格文件');return;}
+    try{
+      var target=getTarget(),name=baseName(session.file.name),blob,outName;
+      if(target==='xlsx'){
+        var ws=XLSX.utils.aoa_to_sheet(currentRows());
+        var wb=XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb,ws,session.sheet.slice(0,31)||'Sheet1');
+        var arr=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+        blob=new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+        outName=name+'.xlsx';
+      }else if(target==='csv'){
+        blob=new Blob(['\uFEFF'+toCsv(currentRows())],{type:'text/csv;charset=utf-8'});outName=name+'.csv';
+      }else if(target==='txt'){
+        blob=new Blob([currentRows().map(function(r){return r.join('\t');}).join('\n')],{type:'text/plain;charset=utf-8'});
+        outName=name+'.txt';
+      }else if(target==='json'){
+        blob=new Blob([rowsToJson(currentRows())],{type:'application/json;charset=utf-8'});outName=name+'.json';
+      }else{
+        var full='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+escHtml(name)+'</title>'
+          +'<style>body{font-family:sans-serif}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 10px}</style></head><body>'
+          +rowsToHtmlTable(currentRows())+'</body></html>';
+        blob=new Blob([full],{type:'text/html;charset=utf-8'});outName=name+'.html';
+      }
+      resultDownload(addOutput(outName,blob),false);
+    }catch(e){toast(e.message||'转换失败');}
+  };
+}
+
+/* ---------- 文本转换 ---------- */
+function convertText(src,from,to){
+  if(from===to)return src;
+  var rows=null;
+  if(from==='csv')rows=parseCsv(src);
+  if(from==='json'&&(to==='csv'||to==='md'||to==='html'||to==='txt'))rows=jsonToRows(src);
+  if(rows){
+    if(to==='csv')return toCsv(rows);
+    if(to==='json')return rowsToJson(rows);
+    if(to==='md')return rowsToMdTable(rows);
+    if(to==='txt')return rows.map(function(r){return r.join('\t');}).join('\n');
+    if(to==='html')return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>body{font-family:sans-serif}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 10px}</style></head><body>'+rowsToHtmlTable(rows)+'</body></html>';
+  }
+  if(from==='md'&&to==='html'){
+    needLib('转换组件','marked');
+    var body=sanitizeHtml(window.marked.parse?window.marked.parse(src):window.marked(src));
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>body{font-family:sans-serif;line-height:1.75;max-width:800px;margin:40px auto;padding:0 20px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 10px}code{background:#f2f2f7;padding:2px 5px;border-radius:4px}</style></head><body>'+body+'</body></html>';
+  }
+  if(from==='html'&&to==='md'){
+    needLib('转换组件','TurndownService');
+    return new TurndownService({headingStyle:'atx'}).turndown(sanitizeHtml(src));
+  }
+  if(from==='html'&&to==='txt'){
+    var div=new DOMParser().parseFromString(src,'text/html').body;
+    div.querySelectorAll('br').forEach(function(br){br.replaceWith('\n');});
+    div.querySelectorAll('p,div,h1,h2,h3,h4,li,tr').forEach(function(el){el.appendChild(document.createTextNode('\n'));});
+    return (div.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  if(from==='md'&&to==='txt'){
+    return src.replace(/^#{1,6}\s+/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1')
+      .replace(/\*([^*]+)\*/g,'$1').replace(/`([^`]+)`/g,'$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^>\s?/gm,'');
+  }
+  if(from==='txt'&&to==='html'){
+    return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>body{font-family:sans-serif;line-height:1.75;max-width:800px;margin:40px auto;padding:0 20px}</style></head><body>'
+      +src.split(/\n\s*\n/).map(function(p){return '<p>'+escHtml(p).replace(/\n/g,'<br>')+'</p>';}).join('')+'</body></html>';
+  }
+  if(from==='txt'&&to==='md')return src;
+  if(to==='txt')return src;
+  if(from==='json'&&to==='md')return '```json\n'+src+'\n```';
+  throw new Error('这种组合转不了：'+from.toUpperCase()+' → '+to.toUpperCase()+'，换个目标格式试试');
+}
+function toolFmtText(){
+  session.fileName='文本';
+  $('#tool-body').innerHTML='<div class="panel"><h3>上传文件，或直接粘贴</h3>'
+    +uploadHtml('up','选择文本文件','TXT、Markdown、HTML、JSON、CSV','.txt,.md,.markdown,.html,.htm,.json,.csv',false,false)
+    +'<div class="field"><label>原文（可粘贴、可改）</label><textarea id="src" placeholder="把文字粘贴到这里，或先上传文件"></textarea></div>'
+    +'<div class="field"><label>原文格式</label>'+segHtml('from',[['txt','TXT'],['md','Markdown'],['html','HTML'],['json','JSON'],['csv','CSV']],'txt')+'</div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['txt','TXT'],['md','Markdown'],['html','HTML'],['json','JSON'],['csv','CSV']],'md')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<div class="field" id="out-field" style="display:none"><label>转换结果预览</label><textarea id="out" readonly></textarea></div>'
+    +'<p class="note">说明：CSV↔JSON 按“第一行是表头”转；JSON 转表格要求最外层是数组。转不了的组合会直接提示，不会硬凑。</p></div>';
+  var getFrom=bindSeg('from'),getTarget=bindSeg('target');
+  function setSeg(id,val){
+    $$('#'+id+' button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===val);});
+  }
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.fileName=baseName(f.name);
+    $('#src').value=await f.text();
+    var ext=extOf(f.name);
+    var map={txt:'txt',md:'md',markdown:'md',html:'html',htm:'html',json:'json',csv:'csv'};
+    if(map[ext])setSeg('from',map[ext]);
+    setStatus('已载入 '+f.name+'，选好目标格式点转换');
+  });
+  $('#go').onclick=function(){
+    var src=$('#src').value;
+    if(!src.trim()){toast('先上传文件或粘贴文字');return;}
+    try{
+      var to=getTarget();
+      var out=convertText(src,getFrom(),to);
+      $('#out-field').style.display='block';$('#out').value=out;
+      var mime={txt:'text/plain',md:'text/markdown',html:'text/html',json:'application/json',csv:'text/csv'}[to];
+      var blob=new Blob([(to==='csv'?'\uFEFF':'')+out],{type:mime+';charset=utf-8'});
+      resultDownload(addOutput(session.fileName+'.'+to,blob),false);
+      setStatus('转换完成，结果在上面预览');
+    }catch(e){toast(e.message||'转换失败');}
+  };
+}
+
+/* ---------- PPT 转换（pptx 简版渲染） ---------- */
+function xmlByLocal(el,name){return Array.prototype.slice.call(el.getElementsByTagNameNS('*',name));}
+function xmlFirst(el,name){var a=xmlByLocal(el,name);return a.length?a[0]:null;}
+async function parsePptx(file){
+  needLib('打包组件','JSZip');
+  var zip=await JSZip.loadAsync(await file.arrayBuffer());
+  var presFile=zip.file('ppt/presentation.xml');
+  if(!presFile)throw new Error('这不是 pptx 文件（老式 .ppt 转不了）');
+  var parser=new DOMParser();
+  var pres=parser.parseFromString(await presFile.async('text'),'text/xml');
+  var sldSz=xmlFirst(pres,'sldSz');
+  var slideW=sldSz?+sldSz.getAttribute('cx'):12192000;
+  var slideH=sldSz?+sldSz.getAttribute('cy'):6858000;
+  var slidePaths=Object.keys(zip.files).filter(function(p){return /^ppt\/slides\/slide\d+\.xml$/.test(p);})
+    .sort(function(a,b){return (+a.match(/(\d+)\.xml$/)[1])-(+b.match(/(\d+)\.xml$/)[1]);});
+  if(!slidePaths.length)throw new Error('没找到幻灯片页面');
+  var slides=[];
+  for(var si=0;si<slidePaths.length;si++){
+    var path=slidePaths[si];
+    var doc=parser.parseFromString(await zip.file(path).async('text'),'text/xml');
+    var rels={};
+    var relPath=path.replace('ppt/slides/','ppt/slides/_rels/')+'.rels';
+    if(zip.file(relPath)){
+      var relDoc=parser.parseFromString(await zip.file(relPath).async('text'),'text/xml');
+      xmlByLocal(relDoc,'Relationship').forEach(function(r){
+        rels[r.getAttribute('Id')]=r.getAttribute('Target');});
+    }
+    var bg='#ffffff';
+    var bgEl=xmlFirst(doc,'bg');
+    if(bgEl){var clr=xmlFirst(bgEl,'srgbClr');if(clr)bg='#'+clr.getAttribute('val');}
+    var items=[],texts=[];
+    var all=Array.prototype.slice.call(doc.getElementsByTagNameNS('*','*'));
+    for(var ai=0;ai<all.length;ai++){
+      var el=all[ai],ln=el.localName;
+      if(ln!=='sp'&&ln!=='pic'&&ln!=='graphicFrame')continue;
+      var xfrm=xmlFirst(el,'xfrm');
+      var off=xfrm?xmlFirst(xfrm,'off'):null,ext=xfrm?xmlFirst(xfrm,'ext'):null;
+      var box={x:off?+off.getAttribute('x'):0,y:off?+off.getAttribute('y'):0,
+               w:ext?+ext.getAttribute('cx'):slideW/2,h:ext?+ext.getAttribute('cy'):slideH/6};
+      if(ln==='pic'){
+        var blip=xmlFirst(el,'blip');
+        var rid=blip?(blip.getAttribute('r:embed')||blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed')):null;
+        var target=rid?rels[rid]:null;
+        if(target){
+          var imgPath=target.replace(/^\.\.\//,'ppt/').replace(/^\//,'');
+          if(zip.file(imgPath)){
+            var blob=await zip.file(imgPath).async('blob');
+            try{var img=await loadImage(new File([blob],'img'));items.push({type:'img',box:box,img:img});}catch(e){}
+          }
+        }
+      }else{
+        var paras=xmlByLocal(el,'p').filter(function(p){return p.parentNode&&p.parentNode.localName==='txBody'||p.parentNode&&p.parentNode.localName==='tc';});
+        if(!paras.length)paras=xmlByLocal(el,'p');
+        var lines=[];
+        paras.forEach(function(p){
+          var runs=xmlByLocal(p,'r').map(function(r){
+            var t=xmlFirst(r,'t'),rPr=xmlFirst(r,'rPr');
+            var color=null;
+            if(rPr){var c=xmlFirst(rPr,'srgbClr');if(c)color='#'+c.getAttribute('val');}
+            return {text:t?t.textContent:'',size:rPr&&rPr.getAttribute('sz')?+rPr.getAttribute('sz')/100:18,
+                    bold:rPr&&rPr.getAttribute('b')==='1',color:color};
+          }).filter(function(r){return r.text;});
+          var pPr=xmlFirst(p,'pPr');
+          lines.push({runs:runs,align:pPr?pPr.getAttribute('algn'):null});
+          var plain=runs.map(function(r){return r.text;}).join('');
+          if(plain.trim())texts.push(plain);
+        });
+        if(lines.some(function(l){return l.runs.length;}))items.push({type:'text',box:box,lines:lines});
+      }
+    }
+    slides.push({bg:bg,items:items,text:texts.join('\n')});
+  }
+  return {slideW:slideW,slideH:slideH,slides:slides};
+}
+function renderSlide(parsed,slide,width){
+  var scale=width/parsed.slideW;
+  var height=Math.round(parsed.slideH*scale);
+  var c=makeCanvas(width,height),ctx=c.getContext('2d');
+  ctx.fillStyle=slide.bg;ctx.fillRect(0,0,width,height);
+  var ptToPx=height/((parsed.slideH/914400)*72);
+  slide.items.forEach(function(item){
+    var x=item.box.x*scale,y=item.box.y*scale,w=item.box.w*scale,h=item.box.h*scale;
+    if(item.type==='img'){ctx.drawImage(item.img,x,y,w,h);return;}
+    var cy=y+4;
+    item.lines.forEach(function(line){
+      if(!line.runs.length){cy+=18*ptToPx;return;}
+      var maxSize=Math.max.apply(null,line.runs.map(function(r){return r.size;}));
+      var lineH=maxSize*ptToPx*1.3;
+      /* 按整行文字折行（简版：整行同一样式取第一个 run） */
+      var full=line.runs.map(function(r){return r.text;}).join('');
+      var first=line.runs[0];
+      ctx.font=(first.bold||maxSize>=28?'700 ':'400 ')+(maxSize*ptToPx)+'px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillStyle=first.color||'#111111';
+      ctx.textBaseline='top';
+      var wrapped=[],cur='';
+      for(var i=0;i<full.length;i++){
+        if(ctx.measureText(cur+full[i]).width>Math.max(40,w-8)&&cur){wrapped.push(cur);cur=full[i];}
+        else cur+=full[i];
+      }
+      if(cur)wrapped.push(cur);
+      wrapped.forEach(function(seg){
+        var tx=x+4;
+        if(line.align==='ctr')tx=x+(w-ctx.measureText(seg).width)/2;
+        else if(line.align==='r')tx=x+w-ctx.measureText(seg).width-4;
+        ctx.fillText(seg,tx,cy);cy+=lineH;
+      });
+    });
+  });
+  return c;
+}
+function toolFmtPpt(){
+  session.file=null;session.parsed=null;
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 PPT 文件</h3>'
+    +uploadHtml('up','选择 pptx 文件','每页转成 PDF、图片或纯文本','.pptx',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div class="thumb-grid" id="thumbs" style="margin-top:12px"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['pdf','PDF'],['jpg','图片 JPG'],['png','图片 PNG'],['txt','纯文本']],'pdf')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<p class="note">如实说明：这是简版渲染——文字和图片位置尽量还原，但复杂排版、图表、SmartArt、动画、艺术字可能走样或缺失；老式 .ppt 和加密文件转不了。要一模一样，请用 PowerPoint/WPS 另存为 PDF。</p></div>';
+  var getTarget=bindSeg('target');
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.file=f;setStatus('正在解析幻灯片…',0.3);$('#thumbs').innerHTML='';
+    try{
+      session.parsed=await parsePptx(f);
+      $('#info').innerHTML='<div class="status">已选：'+escHtml(f.name)+' · 共 '+session.parsed.slides.length+' 页，下面是预览</div>';
+      session.parsed.slides.forEach(function(slide,i){
+        var c=renderSlide(session.parsed,slide,480);
+        var fig=document.createElement('figure');
+        fig.innerHTML='<img src="'+c.toDataURL('image/jpeg',0.85)+'" alt="第'+(i+1)+'页"><figcaption>第 '+(i+1)+' 页</figcaption>';
+        $('#thumbs').appendChild(fig);
+      });
+      setStatus('预览完成，选好目标格式点转换');
+    }catch(e){setStatus('');toast(e.message||'PPT 打不开');}
+  });
+  $('#go').onclick=async function(){
+    if(!session.parsed){toast('先选 pptx 文件');return;}
+    busy(this,true,'转换中…');
+    try{
+      var target=getTarget(),name=baseName(session.file.name);
+      if(target==='txt'){
+        var text=session.parsed.slides.map(function(s,i){return '—— 第 '+(i+1)+' 页 ——\n'+s.text;}).join('\n\n');
+        resultDownload(addOutput(name+'.txt',new Blob([text],{type:'text/plain;charset=utf-8'})),false);
+      }else if(target==='pdf'){
+        needLib('PDF 工具','PDFLib');
+        var doc=await PDFLib.PDFDocument.create();
+        var pw=841.89,ph=pw*session.parsed.slideH/session.parsed.slideW;
+        for(var i=0;i<session.parsed.slides.length;i++){
+          setStatus('正在转第 '+(i+1)+' / '+session.parsed.slides.length+' 页…',(i+1)/session.parsed.slides.length);
+          var c=renderSlide(session.parsed,session.parsed.slides[i],1600);
+          var jpg=await canvasBlob(c,'image/jpeg',0.92);
+          var emb=await doc.embedJpg(await jpg.arrayBuffer());
+          var page=doc.addPage([pw,ph]);
+          page.drawImage(emb,{x:0,y:0,width:pw,height:ph});
+        }
+        resultDownload(addOutput(name+'.pdf',new Blob([await doc.save()],{type:'application/pdf'})),false);
+      }else{
+        $('#thumbs').innerHTML='';
+        for(var j=0;j<session.parsed.slides.length;j++){
+          setStatus('正在转第 '+(j+1)+' / '+session.parsed.slides.length+' 页…',(j+1)/session.parsed.slides.length);
+          var c2=renderSlide(session.parsed,session.parsed.slides[j],1600);
+          var blob=await canvasBlob(c2,target==='png'?'image/png':'image/jpeg',0.92);
+          var o=addOutput(name+'-第'+(j+1)+'页.'+target,blob);
+          var fig=document.createElement('figure');
+          fig.innerHTML='<img src="'+o.url+'" alt=""><figcaption>第 '+(j+1)+' 页 · '+fmtSize(blob.size)+'</figcaption>';
+          var btn=document.createElement('button');btn.textContent='下载这页';
+          (function(oo){btn.onclick=function(){downloadBlob(oo.blob,oo.name);};})(o);
+          fig.appendChild(btn);$('#thumbs').appendChild(fig);
+        }
+        toast('转换完成');
+      }
+      setStatus('转换完成，成品已进底部「文件」');
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+}
+
+/* ---------- 音频转换 ---------- */
+function wavBlob(buffer){
+  var ch=Math.min(2,buffer.numberOfChannels),rate=buffer.sampleRate,len=buffer.length;
+  var bytesPerSample=2,blockAlign=ch*bytesPerSample;
+  var dataSize=len*blockAlign,buf=new ArrayBuffer(44+dataSize),v=new DataView(buf);
+  function wstr(off,s){for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));}
+  wstr(0,'RIFF');v.setUint32(4,36+dataSize,true);wstr(8,'WAVE');wstr(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*blockAlign,true);
+  v.setUint16(32,blockAlign,true);v.setUint16(34,16,true);
+  wstr(36,'data');v.setUint32(40,dataSize,true);
+  var chans=[];for(var c=0;c<ch;c++)chans.push(buffer.getChannelData(c));
+  var off=44;
+  for(var i=0;i<len;i++)for(var c2=0;c2<ch;c2++){
+    var s=Math.max(-1,Math.min(1,chans[c2][i]));
+    v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true);off+=2;}
+  return new Blob([buf],{type:'audio/wav'});
+}
+function mp3Blob(buffer,kbps){
+  if(!window.lamejs)throw new Error('MP3 组件没加载成功，检查网络后重试，或转 WAV');
+  var ch=Math.min(2,buffer.numberOfChannels),rate=buffer.sampleRate;
+  var enc=new lamejs.Mp3Encoder(ch,rate,kbps);
+  function toInt16(data){var out=new Int16Array(data.length);
+    for(var i=0;i<data.length;i++){var s=Math.max(-1,Math.min(1,data[i]));out[i]=s<0?s*0x8000:s*0x7FFF;}
+    return out;}
+  var left=toInt16(buffer.getChannelData(0));
+  var right=ch>1?toInt16(buffer.getChannelData(1)):null;
+  var parts=[],block=1152;
+  for(var i=0;i<left.length;i+=block){
+    var l=left.subarray(i,i+block);
+    var chunk=right?enc.encodeBuffer(l,right.subarray(i,i+block)):enc.encodeBuffer(l);
+    if(chunk.length)parts.push(new Uint8Array(chunk));
+  }
+  var end=enc.flush();if(end.length)parts.push(new Uint8Array(end));
+  return new Blob(parts,{type:'audio/mpeg'});
+}
+function recordAudioBuffer(buffer,mime,onProgress){
+  return new Promise(function(resolve,reject){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    var ctx=new AC();
+    var dest=ctx.createMediaStreamDestination();
+    var src=ctx.createBufferSource();src.buffer=buffer;src.connect(dest);
+    var rec;
+    try{rec=new MediaRecorder(dest.stream,{mimeType:mime});}
+    catch(e){reject(new Error('这个浏览器不支持录制这种格式'));return;}
+    var chunks=[];
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){ctx.close();resolve(new Blob(chunks,{type:mime.split(';')[0]}));};
+    var start=Date.now();
+    var timer=setInterval(function(){
+      if(onProgress)onProgress(Math.min(1,(Date.now()-start)/1000/buffer.duration));
+    },300);
+    src.onended=function(){clearInterval(timer);setTimeout(function(){if(rec.state!=='inactive')rec.stop();},250);};
+    rec.start(500);src.start();
+  });
+}
+function toolFmtAudio(){
+  session.file=null;session.buffer=null;
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择音频</h3>'
+    +uploadHtml('up','选择音频文件','mp3、wav、m4a、ogg 等，互相转换','audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac',false,false)
+    +'<div id="info" style="margin-top:12px"></div><div id="player"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['mp3','MP3'],['wav','WAV'],['m4a','M4A'],['ogg','OGG']],'mp3')+'</div>'
+    +'<div class="field"><label>MP3 音质</label>'+segHtml('kbps',[['128','128k'],['192','192k'],['320','320k']],'192')+'</div>'
+    +'<button class="primary" id="go">开始转换</button>'
+    +'<p class="note">如实说明：转 MP3/WAV 直接编码，很快；转 M4A/OGG 要靠浏览器实时录制，音频多长就转多久，且部分浏览器不支持（不支持会提示，改转 MP3/WAV）。能不能打开某种音频也看浏览器，打开失败会提示。</p></div>';
+  var getTarget=bindSeg('target'),getKbps=bindSeg('kbps');
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.file=f;session.buffer=null;setStatus('正在解码音频…',0.3);
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      var ctx=new AC();
+      session.buffer=await ctx.decodeAudioData(await f.arrayBuffer());
+      ctx.close();
+      var dur=session.buffer.duration;
+      $('#info').innerHTML='<div class="status">已选：'+escHtml(f.name)+' · '+fmtSize(f.size)
+        +'<br>时长 '+Math.floor(dur/60)+' 分 '+Math.round(dur%60)+' 秒 · '+session.buffer.numberOfChannels+' 声道 · '+session.buffer.sampleRate+' Hz</div>';
+      $('#player').innerHTML='<audio controls src="'+URL.createObjectURL(f)+'"></audio>';
+      setStatus('可以先试听，选好目标格式点转换');
+    }catch(e){setStatus('');toast('这个音频浏览器解不开，换 mp3/wav/m4a 试试');}
+  });
+  $('#go').onclick=async function(){
+    if(!session.buffer){toast('先选音频');return;}
+    var target=getTarget(),name=baseName(session.file.name);
+    busy(this,true,'转换中…');
+    try{
+      var blob;
+      if(target==='wav'){setStatus('正在编码 WAV…',0.5);blob=wavBlob(session.buffer);}
+      else if(target==='mp3'){setStatus('正在编码 MP3，长音频要等一会儿…',0.5);blob=mp3Blob(session.buffer,+getKbps());}
+      else{
+        var candidates=target==='m4a'
+          ?['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/aac']
+          :['audio/ogg;codecs=opus','audio/ogg'];
+        var mime=null;
+        if(window.MediaRecorder)candidates.forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+        if(!mime)throw new Error('这个浏览器转不出 '+target.toUpperCase()+'，请改转 MP3 或 WAV');
+        setStatus('正在实时转录 '+target.toUpperCase()+'，时长多久转多久，请别关页面…',0);
+        blob=await recordAudioBuffer(session.buffer,mime,function(p){
+          setStatus('正在实时转录 '+target.toUpperCase()+' '+Math.round(p*100)+'%，请别关页面…',p);});
+      }
+      setStatus('');
+      var o=addOutput(name+'.'+target,blob);
+      showResult('<audio controls src="'+o.url+'"></audio>'
+        +'<div class="status" style="margin-top:10px">'+escHtml(o.name)+' · '+fmtSize(o.size)+'</div>'
+        +'<button class="primary" id="dl-btn">下载成品</button>'
+        +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
+      $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+}
+
+/* ---------- 视频转换（实时转录） ---------- */
+function toolFmtVideo(){
+  session.file=null;session.cancel=false;
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择视频</h3>'
+    +uploadHtml('up','选择视频文件','mp4、mov、webm 互相转换','video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v',false,false)
+    +'<div id="info" style="margin-top:12px"></div><div id="player"></div>'
+    +'<div class="field"><label>转成</label>'+segHtml('target',[['mp4','MP4'],['webm','WebM']],'webm')+'</div>'
+    +'<div class="field"><label>清晰度</label>'+segHtml('res',[['orig','原尺寸'],['720','720p'],['480','480p']],'orig')+'</div>'
+    +'<button class="primary" id="go">开始转换（实时转录）</button>'
+    +'<button class="secondary hidden" id="cancel">取消转换</button>'
+    +'<p class="note">如实说明：浏览器里没有现成的视频编码器，这里用“播放一遍同时录制”的办法转——视频多长就转多久，转的时候别关页面、别切后台。能不能转出 MP4 看浏览器（苹果 Safari 一般行，Chrome 多半只能 WebM），不支持会直接提示。mov 能不能打开也看浏览器。画质会重新编码，略有损失。</p></div>';
+  var getTarget=bindSeg('target'),getRes=bindSeg('res');
+  bindUpload('up',function(fs){
+    var f=fs[0];session.file=f;
+    $('#player').innerHTML='<video id="src-video" controls playsinline style="width:100%;border-radius:14px;margin-top:10px;background:#000" src="'+URL.createObjectURL(f)+'"></video>';
+    var v=$('#src-video');
+    v.onloadedmetadata=function(){
+      $('#info').innerHTML='<div class="status">已选：'+escHtml(f.name)+' · '+fmtSize(f.size)
+        +'<br>'+v.videoWidth+' × '+v.videoHeight+' · 时长 '+Math.floor(v.duration/60)+' 分 '+Math.round(v.duration%60)+' 秒</div>';
+    };
+    v.onerror=function(){toast('这个视频浏览器打不开（mov 在部分浏览器不支持），换个文件试试');};
+  });
+  $('#cancel').onclick=function(){session.cancel=true;};
+  $('#go').onclick=async function(){
+    var v=$('#src-video');
+    if(!session.file||!v){toast('先选视频');return;}
+    if(!v.videoWidth){toast('视频还没加载好，稍等再试');return;}
+    var target=getTarget();
+    var candidates=target==='mp4'
+      ?['video/mp4;codecs=avc1,mp4a.40.2','video/mp4']
+      :['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    var mime=null;
+    if(window.MediaRecorder)candidates.forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+    if(!mime){toast('这个浏览器转不出 '+target.toUpperCase()+(target==='mp4'?'，改转 WebM 试试':''));return;}
+    var maxH=getRes()==='orig'?v.videoHeight:+getRes();
+    var scale=Math.min(1,maxH/v.videoHeight);
+    var W=Math.round(v.videoWidth*scale/2)*2,H=Math.round(v.videoHeight*scale/2)*2;
+    var canvas=makeCanvas(W,H),ctx=canvas.getContext('2d');
+    busy(this,true,'转换中…');$('#cancel').classList.remove('hidden');session.cancel=false;
+    var audioCtx=null,rec=null;
+    try{
+      var stream=canvas.captureStream(30);
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        audioCtx=new AC();
+        var srcNode=audioCtx.createMediaElementSource(v);
+        var dest=audioCtx.createMediaStreamDestination();
+        srcNode.connect(dest);
+        dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
+      }catch(e){/* 没声音轨就只转画面 */}
+      rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+      var chunks=[];
+      rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+      var done=new Promise(function(res){rec.onstop=res;});
+      v.pause();v.currentTime=0;
+      await new Promise(function(res){v.onseeked=res;setTimeout(res,800);});
+      rec.start(500);
+      await v.play();
+      await new Promise(function(resolve){
+        function frame(){
+          if(session.cancel||v.ended){resolve();return;}
+          ctx.drawImage(v,0,0,W,H);
+          setStatus('正在实时转录 '+Math.round(v.currentTime/v.duration*100)+'%（'+Math.floor(v.currentTime)+' / '+Math.floor(v.duration)+' 秒），别关页面…',v.currentTime/v.duration);
+          requestAnimationFrame(frame);
+        }
+        frame();
+      });
+      v.pause();
+      if(rec.state!=='inactive')rec.stop();
+      await done;
+      if(session.cancel){setStatus('已取消');}
+      else{
+        var blob=new Blob(chunks,{type:mime.split(';')[0]});
+        var o=addOutput(baseName(session.file.name)+'.'+target,blob);
+        setStatus('');
+        showResult('<video controls playsinline style="width:100%;border-radius:14px;background:#000" src="'+o.url+'"></video>'
+          +'<div class="status" style="margin-top:10px">'+escHtml(o.name)+' · '+fmtSize(o.size)+' · '+W+' × '+H+'</div>'
+          +'<button class="primary" id="dl-btn">下载成品</button>'
+          +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
+        $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+      }
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    if(audioCtx)audioCtx.close().catch(function(){});
+    $('#cancel').classList.add('hidden');busy(this,false);
+  };
+}
+
+/* ---------- CAD 转 PDF（DXF 本地解析渲染） ---------- */
+function hslToRgbStr(h,s,l){
+  function f(n){var k=(n+h*12)%12;var a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1)))));}
+  return 'rgb('+f(0)+','+f(8)+','+f(4)+')';
+}
+function aciColor(n){
+  var base={1:'rgb(255,0,0)',2:'rgb(255,255,0)',3:'rgb(0,255,0)',4:'rgb(0,255,255)',5:'rgb(0,0,255)',6:'rgb(255,0,255)',7:'rgb(0,0,0)',8:'rgb(128,128,128)',9:'rgb(192,192,192)'};
+  if(base[n])return base[n];
+  if(n>=250&&n<=255){var g=[51,80,105,130,190,255][n-250];return 'rgb('+g+','+g+','+g+')';}
+  if(n>=10&&n<=249){
+    var idx=n-10,hue=((idx%24)*15)/360,band=Math.floor(idx/24);
+    var light=[0.5,0.65,0.35,0.8,0.25,0.55,0.45,0.7,0.3,0.6][band];
+    return hslToRgbStr(hue,band<2?1:0.75,light==null?0.5:light);
+  }
+  return 'rgb(0,0,0)';
+}
+function cadPrintColor(color,bw){
+  if(bw)return 'rgb(0,0,0)';
+  var m=/rgb\((\d+),(\d+),(\d+)\)/.exec(color||'');
+  if(!m)return color||'rgb(0,0,0)';
+  var r=+m[1],g=+m[2],b=+m[3];
+  var lum=(0.299*r+0.587*g+0.114*b)/255;
+  if(lum>0.82){var k=0.45;return 'rgb('+Math.round(r*k)+','+Math.round(g*k)+','+Math.round(b*k)+')';}
+  return color;
+}
+function eVal(e,c,d){for(var i=0;i<e.codes.length;i++)if(e.codes[i][0]===c)return e.codes[i][1];return d;}
+function eNum(e,c,d){var v=eVal(e,c,null);if(v==null)return d;var n=parseFloat(v);return isNaN(n)?d:n;}
+function eInt(e,c,d){var v=eVal(e,c,null);if(v==null)return d;var n=parseInt(v,10);return isNaN(n)?d:n;}
+function matId(){return {a:1,b:0,c:0,d:1,e:0,f:0};}
+function matMul(m,n){return {a:m.a*n.a+m.c*n.b,b:m.b*n.a+m.d*n.b,c:m.a*n.c+m.c*n.d,d:m.b*n.c+m.d*n.d,e:m.a*n.e+m.c*n.f+m.e,f:m.b*n.e+m.d*n.f+m.f};}
+function matPt(m,p){return [m.a*p[0]+m.c*p[1]+m.e,m.b*p[0]+m.d*p[1]+m.f];}
+function parseDxf(text){
+  var lines=String(text||'').split(/\r\n|\r|\n/),pairs=[],i;
+  for(i=0;i+1<lines.length;i+=2){var code=parseInt(lines[i].trim(),10);if(!isNaN(code))pairs.push([code,lines[i+1]]);}
+  if(pairs.length<10)throw new Error('这不像 DXF 文件，检查一下选错没有');
+  var sections={},cur=null;
+  pairs.forEach(function(p){
+    var v=p[1].trim();
+    if(p[0]===0&&v==='SECTION'){cur={name:null,pairs:[]};return;}
+    if(p[0]===0&&v==='ENDSEC'){if(cur&&cur.name)sections[cur.name]=cur.pairs;cur=null;return;}
+    if(cur){if(cur.name===null&&p[0]===2)cur.name=v;else cur.pairs.push(p);}
+  });
+  function splitEntities(list){
+    var ents=[],e=null;
+    (list||[]).forEach(function(p){
+      if(p[0]===0){e={type:p[1].trim(),codes:[]};ents.push(e);}
+      else if(e)e.codes.push(p);
+    });
+    return ents;
+  }
+  var header={insunits:0,ltscale:1};
+  var hp=sections.HEADER||[],hname=null;
+  hp.forEach(function(p){
+    if(p[0]===9){hname=p[1].trim();return;}
+    if(hname==='$INSUNITS'&&p[0]===70)header.insunits=parseInt(p[1],10)||0;
+    if(hname==='$LTSCALE'&&p[0]===40){var n=parseFloat(p[1]);if(n>0)header.ltscale=n;}
+  });
+  var layers={},layerCount=0,ltypes={};
+  splitEntities(sections.TABLES).forEach(function(e){
+    if(e.type==='LAYER'){
+      var name=String(eVal(e,2,'0')).trim();
+      layers[name.toLowerCase()]={name:name,color:eInt(e,62,7),lt:String(eVal(e,6,'Continuous')).trim(),
+        flags:eInt(e,70,0),lw:eInt(e,370,-3),plot:eInt(e,290,1)};
+      layerCount++;
+    }else if(e.type==='LTYPE'){
+      var pat=[];
+      e.codes.forEach(function(p){if(p[0]===49){var n=parseFloat(p[1]);if(!isNaN(n)&&n!==0)pat.push(n);}});
+      ltypes[String(eVal(e,2,'')).trim().toLowerCase()]=pat;
+    }
+  });
+  var blocks={},blockList=splitEntities(sections.BLOCKS),curBlock=null;
+  blockList.forEach(function(e){
+    if(e.type==='BLOCK'){
+      curBlock={name:String(eVal(e,2,'')).trim(),base:[eNum(e,10,0),eNum(e,20,0)],entities:[]};
+      var key=curBlock.name.toLowerCase();
+      if(key&&!blocks[key])blocks[key]=curBlock;
+    }else if(e.type==='ENDBLK'){curBlock=null;}
+    else if(curBlock)curBlock.entities.push(e);
+  });
+  return {header:header,layers:layers,layerCount:layerCount,ltypes:ltypes,blocks:blocks,
+    entities:splitEntities(sections.ENTITIES)};
+}
+function cadStyle(ctx,e,inherit){
+  var dxf=ctx.dxf;
+  var layerName=String(eVal(e,8,'0')).trim();
+  var layer=dxf.layers[layerName.toLowerCase()]||{name:layerName,color:7,lt:'Continuous',flags:0,lw:-3,plot:1};
+  var color=null,trueCol=eInt(e,420,null),aci=eInt(e,62,null);
+  if(trueCol!=null)color='rgb('+((trueCol>>16)&255)+','+((trueCol>>8)&255)+','+(trueCol&255)+')';
+  else if(aci===0)color=inherit.color||aciColor(Math.abs(layer.color)||7);
+  else if(aci!=null&&aci!==256)color=aciColor(aci);
+  else color=aciColor(Math.abs(layer.color)||7);
+  var ltName=String(eVal(e,6,'')).trim(),dash=null;
+  if(!ltName||/^bylayer$/i.test(ltName))ltName=layer.lt;
+  if(/^byblock$/i.test(ltName)){dash=inherit.dash||null;}
+  else if(ltName&&!/^continuous$/i.test(ltName)){
+    var pat=dxf.ltypes[ltName.toLowerCase()];
+    if(pat&&pat.length){
+      var sc=dxf.header.ltscale*(eNum(e,48,1)||1);
+      dash={units:pat.map(function(n){return n*sc;})};
+    }else{
+      var up=ltName.toUpperCase();
+      if(up.indexOf('CENTER')>-1||up.indexOf('CENTRE')>-1)dash={px:[18,4,5,4]};
+      else if(up.indexOf('PHANTOM')>-1)dash={px:[20,4,5,4,5,4]};
+      else if(up.indexOf('DOT')>-1)dash={px:[2,5]};
+      else if(up.indexOf('DASH')>-1||up.indexOf('HIDDEN')>-1||up.indexOf('DIVIDE')>-1)dash={px:[9,5]};
+    }
+  }
+  var lw=eInt(e,370,-3),lwMm=0.25;
+  if(lw===-1)lw=layer.lw;
+  if(lw===-2)lwMm=inherit.lwMm||0.25;
+  else if(lw>0)lwMm=lw/100;
+  return {color:color,dash:dash,lwMm:lwMm,layer:layer,layerName:layerName};
+}
+function cadSkip(ctx,type){ctx.stats.skipped[type]=(ctx.stats.skipped[type]||0)+1;}
+function cadPath(ctx,pts,closed,style,mat,fill,widthUnits){
+  if(!pts||pts.length<2)return;
+  ctx.prims.push({kind:'path',pts:pts.map(function(p){return matPt(mat,p);}),closed:!!closed,
+    color:style.color,dash:style.dash,lwMm:style.lwMm,fill:fill||null,widthUnits:widthUnits||0});
+  ctx.stats.drawn++;
+}
+function arcPts(cx,cy,r,a1deg,a2deg){
+  var sweep=((a2deg-a1deg)%360+360)%360;if(sweep===0)sweep=360;
+  var seg=Math.max(8,Math.ceil(sweep/6)),pts=[],i;
+  for(i=0;i<=seg;i++){var a=(a1deg+sweep*i/seg)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
+  return pts;
+}
+function bulgePts(p1,p2,bulge){
+  if(!bulge||Math.abs(bulge)<1e-6)return [p2];
+  var dx=p2[0]-p1[0],dy=p2[1]-p1[1],chord=Math.hypot(dx,dy);
+  if(chord<1e-9)return [p2];
+  var sag=bulge*chord/2;
+  var mid=[(p1[0]+p2[0])/2+dy/chord*sag,(p1[1]+p2[1])/2-dx/chord*sag];
+  var d=2*(p1[0]*(mid[1]-p2[1])+mid[0]*(p2[1]-p1[1])+p2[0]*(p1[1]-mid[1]));
+  if(Math.abs(d)<1e-12)return [p2];
+  var sq1=p1[0]*p1[0]+p1[1]*p1[1],sq2=mid[0]*mid[0]+mid[1]*mid[1],sq3=p2[0]*p2[0]+p2[1]*p2[1];
+  var cx=(sq1*(mid[1]-p2[1])+sq2*(p2[1]-p1[1])+sq3*(p1[1]-mid[1]))/d;
+  var cy=(sq1*(p2[0]-mid[0])+sq2*(p1[0]-p2[0])+sq3*(mid[0]-p1[0]))/d;
+  var r=Math.hypot(p1[0]-cx,p1[1]-cy);
+  var a1=Math.atan2(p1[1]-cy,p1[0]-cx),sweep=4*Math.atan(bulge);
+  var seg=Math.max(6,Math.ceil(Math.abs(sweep)/(Math.PI/30))),pts=[],i;
+  for(i=1;i<=seg;i++){var a=a1+sweep*i/seg;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
+  pts[pts.length-1]=p2;
+  return pts;
+}
+function polylinePts(verts,closed){
+  if(!verts.length)return [];
+  var pts=[verts[0].p],n=verts.length,last=closed?n:n-1,i;
+  for(i=0;i<last;i++){
+    var v=verts[i],next=verts[(i+1)%n];
+    bulgePts(v.p,next.p,v.bulge||0).forEach(function(p){pts.push(p);});
+  }
+  return pts;
+}
+function catmullPts(pts){
+  if(pts.length<3)return pts.slice();
+  var out=[pts[0]],i,t;
+  for(i=0;i<pts.length-1;i++){
+    var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    for(t=1;t<=10;t++){
+      var u=t/10,u2=u*u,u3=u2*u;
+      out.push([
+        0.5*((2*p1[0])+(-p0[0]+p2[0])*u+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*u2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*u3),
+        0.5*((2*p1[1])+(-p0[1]+p2[1])*u+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*u2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*u3)]);
+    }
+  }
+  return out;
+}
+function cleanCadText(s,isMtext){
+  s=String(s==null?'':s);
+  s=s.replace(/\\U\+([0-9A-Fa-f]{4})/g,function(m,h){return String.fromCharCode(parseInt(h,16));});
+  s=s.replace(/%%[dD]/g,'°').replace(/%%[cC]/g,'Ø').replace(/%%[pP]/g,'±').replace(/%%%/g,'%');
+  if(isMtext){
+    s=s.replace(/\\P/g,'\n').replace(/\\~/g,' ');
+    s=s.replace(/\\S([^;^]*)\^([^;]*);/g,'$1/$2');
+    s=s.replace(/\\[fFhHwWqQtTaAcCp][^;]*;/g,'');
+    s=s.replace(/\\[LlOoKk]/g,'').replace(/[{}]/g,'').replace(/\\\\/g,'\\');
+  }
+  return s.trim();
+}
+function cadTextPrim(ctx,e,style,mat,isMtext){
+  var raw='';
+  if(isMtext){
+    e.codes.forEach(function(p){if(p[0]===3)raw+=p[1];});
+    raw+=eVal(e,1,'');
+  }else raw=eVal(e,1,'');
+  var str=cleanCadText(raw,isMtext);
+  if(!str)return;
+  var halign=eInt(e,72,0),valign=eInt(e,73,0);
+  var x=eNum(e,10,0),y=eNum(e,20,0);
+  if(!isMtext&&(halign!==0||valign!==0)&&eVal(e,11,null)!=null){x=eNum(e,11,x);y=eNum(e,21,y);}
+  var h=Math.abs(eNum(e,40,2.5))||2.5;
+  var rot=eNum(e,50,0);
+  if(isMtext&&eVal(e,11,null)!=null&&(eNum(e,11,0)!==0||eNum(e,21,0)!==0))
+    rot=Math.atan2(eNum(e,21,0),eNum(e,11,0))*180/Math.PI;
+  var align='left',va='baseline';
+  if(isMtext){
+    var ap=eInt(e,71,1);
+    align=['left','center','right'][(ap-1)%3];
+    va=ap<=3?'top':(ap<=6?'middle':'bottom');
+  }else{
+    if(halign===1||halign===4)align='center';else if(halign===2)align='right';
+    if(valign===1)va='bottom';else if(valign===2)va='middle';else if(valign===3)va='top';
+  }
+  var sx=Math.hypot(mat.a,mat.b),sy=Math.hypot(mat.c,mat.d);
+  var pos=matPt(mat,[x,y]);
+  ctx.prims.push({kind:'text',x:pos[0],y:pos[1],h:h*sy,str:str,color:style.color,
+    rot:rot+Math.atan2(mat.b,mat.a)*180/Math.PI,align:align,va:va,
+    widthFactor:(isMtext?1:(eNum(e,41,1)||1))*(sy?sx/sy:1),
+    wrapWidth:isMtext?Math.abs(eNum(e,41,0))*sx:0,
+    lineSpacing:isMtext?(eNum(e,44,1)||1):1});
+  ctx.stats.drawn++;
+}
+function cadHatch(ctx,e,style,mat){
+  var codes=e.codes,i=0;
+  while(i<codes.length&&codes[i][0]!==91)i++;
+  if(i>=codes.length){cadSkip(ctx,'HATCH');return;}
+  var nPaths=parseInt(codes[i][1],10)||0;i++;
+  var drew=false;
+  for(var path=0;path<nPaths;path++){
+    while(i<codes.length&&codes[i][0]!==92)i++;
+    if(i>=codes.length)break;
+    var flag=parseInt(codes[i][1],10)||0;i++;
+    if(flag&2){
+      var closed=false,nv=0;
+      while(i<codes.length&&codes[i][0]!==93){
+        if(codes[i][0]===73)closed=parseInt(codes[i][1],10)===1;
+        i++;
+      }
+      if(i>=codes.length)break;
+      nv=parseInt(codes[i][1],10)||0;i++;
+      var verts=[];
+      for(var v=0;v<nv&&i<codes.length;v++){
+        while(i<codes.length&&codes[i][0]!==10)i++;
+        if(i>=codes.length)break;
+        var vx=parseFloat(codes[i][1]);i++;
+        var vy=(i<codes.length&&codes[i][0]===20)?parseFloat(codes[i][1]):0;
+        if(i<codes.length&&codes[i][0]===20)i++;
+        var bulge=0;
+        if(i<codes.length&&codes[i][0]===42){bulge=parseFloat(codes[i][1])||0;i++;}
+        verts.push({p:[vx,vy],bulge:bulge});
+      }
+      if(verts.length>1){cadPath(ctx,polylinePts(verts,true),true,style,mat,'hatch');drew=true;}
+    }else{
+      while(i<codes.length&&codes[i][0]!==93)i++;
+      if(i>=codes.length)break;
+      var nEdges=parseInt(codes[i][1],10)||0;i++;
+      var pts=[];
+      for(var ed=0;ed<nEdges;ed++){
+        while(i<codes.length&&codes[i][0]!==72)i++;
+        if(i>=codes.length)break;
+        var etype=parseInt(codes[i][1],10)||0;i++;
+        var data=[];
+        while(i<codes.length&&codes[i][0]!==72&&codes[i][0]!==97&&codes[i][0]!==92){
+          data.push(codes[i]);i++;
+        }
+        var fake={type:'EDGE',codes:data};
+        if(etype===1){
+          if(!pts.length)pts.push([eNum(fake,10,0),eNum(fake,20,0)]);
+          pts.push([eNum(fake,11,0),eNum(fake,21,0)]);
+        }else if(etype===2){
+          var ap;
+          if(eInt(fake,73,1)===0){
+            ap=arcPts(eNum(fake,10,0),eNum(fake,20,0),Math.abs(eNum(fake,40,0)),
+              eNum(fake,51,0),eNum(fake,50,0)).reverse();
+          }else{
+            ap=arcPts(eNum(fake,10,0),eNum(fake,20,0),Math.abs(eNum(fake,40,0)),
+              eNum(fake,50,0),eNum(fake,51,0));
+          }
+          ap.forEach(function(p){pts.push(p);});
+        }else if(etype===3){
+          var ecx2=eNum(fake,10,0),ecy2=eNum(fake,20,0),emx=eNum(fake,11,0),emy=eNum(fake,21,0);
+          var eratio=eNum(fake,40,1),et1=eNum(fake,50,0)*Math.PI/180,et2=eNum(fake,51,0)*Math.PI/180;
+          var esweep=et2-et1;
+          if(eInt(fake,73,1)===0){while(esweep>=0)esweep-=Math.PI*2;}
+          else{while(esweep<=0)esweep+=Math.PI*2;}
+          var eseg=Math.max(12,Math.ceil(Math.abs(esweep)/(Math.PI/30)));
+          for(var ei=0;ei<=eseg;ei++){var et=et1+esweep*ei/eseg;
+            pts.push([ecx2+emx*Math.cos(et)-emy*eratio*Math.sin(et),
+                      ecy2+emy*Math.cos(et)+emx*eratio*Math.sin(et)]);}
+        }else{
+          var cx2=eNum(fake,10,0),cy2=eNum(fake,20,0);
+          if(!pts.length)pts.push([cx2,cy2]);
+        }
+      }
+      if(pts.length>2){cadPath(ctx,pts,true,style,mat,'hatch');drew=true;}
+    }
+  }
+  if(drew)ctx.stats.hatch++;
+  else cadSkip(ctx,'HATCH');
+}
+function expandCadList(ctx,list,mat,inherit,depth,inBlock){
+  for(var idx=0;idx<list.length;idx++){
+    var e=list[idx],type=e.type;
+    if(type==='SEQEND'||type==='ENDBLK'||type==='VERTEX')continue;
+    ctx.stats.total++;
+    if(eInt(e,60,0)===1){ctx.stats.hidden++;continue;}
+    if(eInt(e,67,0)===1){ctx.stats.paper++;continue;}
+    var style=cadStyle(ctx,e,inherit);
+    var layer=style.layer;
+    if((layer.flags&1)||layer.color<0||layer.plot===0||/^defpoints$/i.test(style.layerName)){
+      ctx.stats.hidden++;continue;
+    }
+    var i,pts;
+    if(type==='LINE'){
+      cadPath(ctx,[[eNum(e,10,0),eNum(e,20,0)],[eNum(e,11,0),eNum(e,21,0)]],false,style,mat);
+    }else if(type==='POINT'){
+      var pp=matPt(mat,[eNum(e,10,0),eNum(e,20,0)]);
+      ctx.prims.push({kind:'point',x:pp[0],y:pp[1],color:style.color});ctx.stats.drawn++;
+    }else if(type==='CIRCLE'){
+      cadPath(ctx,arcPts(eNum(e,10,0),eNum(e,20,0),Math.abs(eNum(e,40,0)),0,360),true,style,mat);
+    }else if(type==='ARC'){
+      cadPath(ctx,arcPts(eNum(e,10,0),eNum(e,20,0),Math.abs(eNum(e,40,0)),eNum(e,50,0),eNum(e,51,0)),false,style,mat);
+    }else if(type==='ELLIPSE'){
+      var ecx=eNum(e,10,0),ecy=eNum(e,20,0),mx=eNum(e,11,0),my=eNum(e,21,0),ratio=eNum(e,40,1);
+      var t1=eNum(e,41,0),t2=eNum(e,42,Math.PI*2);
+      var sweep=t2-t1;while(sweep<=0)sweep+=Math.PI*2;
+      pts=[];var seg=Math.max(16,Math.ceil(sweep/(Math.PI/36)));
+      for(i=0;i<=seg;i++){var t=t1+sweep*i/seg;
+        pts.push([ecx+mx*Math.cos(t)-my*ratio*Math.sin(t),ecy+my*Math.cos(t)+mx*ratio*Math.sin(t)]);}
+      cadPath(ctx,pts,sweep>=Math.PI*2-0.01,style,mat);
+    }else if(type==='LWPOLYLINE'){
+      var verts=[],curV=null;
+      e.codes.forEach(function(p){
+        if(p[0]===10){curV={p:[parseFloat(p[1])||0,0],bulge:0};verts.push(curV);}
+        else if(p[0]===20&&curV)curV.p[1]=parseFloat(p[1])||0;
+        else if(p[0]===42&&curV)curV.bulge=parseFloat(p[1])||0;
+      });
+      cadPath(ctx,polylinePts(verts,(eInt(e,70,0)&1)===1),(eInt(e,70,0)&1)===1,style,mat,null,Math.abs(eNum(e,43,0)));
+    }else if(type==='POLYLINE'){
+      var pverts=[];
+      while(idx+1<list.length&&list[idx+1].type==='VERTEX'){
+        idx++;var ve=list[idx];
+        pverts.push({p:[eNum(ve,10,0),eNum(ve,20,0)],bulge:eNum(ve,42,0)});
+      }
+      if(idx+1<list.length&&list[idx+1].type==='SEQEND')idx++;
+      var closed=(eInt(e,70,0)&1)===1;
+      cadPath(ctx,polylinePts(pverts,closed),closed,style,mat);
+    }else if(type==='SPLINE'){
+      var fit=[],ctrl=[],curP=null,curF=null;
+      e.codes.forEach(function(p){
+        if(p[0]===10){curP=[parseFloat(p[1])||0,0];ctrl.push(curP);}
+        else if(p[0]===20&&curP)curP[1]=parseFloat(p[1])||0;
+        else if(p[0]===11){curF=[parseFloat(p[1])||0,0];fit.push(curF);}
+        else if(p[0]===21&&curF)curF[1]=parseFloat(p[1])||0;
+      });
+      var src=fit.length>=2?fit:ctrl;
+      if(src.length>=2){cadPath(ctx,catmullPts(src),(eInt(e,70,0)&1)===1,style,mat);ctx.stats.spline++;}
+      else cadSkip(ctx,type);
+    }else if(type==='TEXT'||type==='ATTRIB'){
+      cadTextPrim(ctx,e,style,mat,false);
+    }else if(type==='MTEXT'){
+      cadTextPrim(ctx,e,style,mat,true);
+    }else if(type==='ATTDEF'){
+      if(inBlock)ctx.stats.hidden++;
+      else cadTextPrim(ctx,e,style,mat,false);
+    }else if(type==='INSERT'){
+      var bname=String(eVal(e,2,'')).trim();
+      var block=ctx.dxf.blocks[bname.toLowerCase()];
+      if(!block||depth>=10){cadSkip(ctx,'INSERT(图块缺失)');continue;}
+      var rot=eNum(e,50,0)*Math.PI/180,cosr=Math.cos(rot),sinr=Math.sin(rot);
+      var sx=eNum(e,41,1)||1,sy=eNum(e,42,1)||1;
+      var cols=Math.max(1,eInt(e,70,1)),rows=Math.max(1,eInt(e,71,1));
+      var colSp=eNum(e,44,0),rowSp=eNum(e,45,0);
+      var childInherit={color:style.color,dash:style.dash,lwMm:style.lwMm};
+      for(var r2=0;r2<rows;r2++)for(var c2=0;c2<cols;c2++){
+        var ox=eNum(e,10,0)+(c2*colSp)*cosr-(r2*rowSp)*sinr;
+        var oy=eNum(e,20,0)+(c2*colSp)*sinr+(r2*rowSp)*cosr;
+        var local={a:cosr*sx,b:sinr*sx,c:-sinr*sy,d:cosr*sy,e:ox,f:oy};
+        var withBase=matMul(local,{a:1,b:0,c:0,d:1,e:-block.base[0],f:-block.base[1]});
+        expandCadList(ctx,block.entities,matMul(mat,withBase),childInherit,depth+1,true);
+      }
+    }else if(type==='DIMENSION'){
+      var dblock=ctx.dxf.blocks[String(eVal(e,2,'')).trim().toLowerCase()];
+      if(dblock&&depth<10){
+        expandCadList(ctx,dblock.entities,mat,{color:style.color,dash:style.dash,lwMm:style.lwMm},depth+1,true);
+      }else{
+        ctx.stats.dimNoBlock++;
+        cadPath(ctx,[[eNum(e,13,0),eNum(e,23,0)],[eNum(e,14,0),eNum(e,24,0)]],false,style,mat);
+        var dtext=cleanCadText(eVal(e,1,''),false);
+        if(dtext&&dtext!=='<>'){
+          var fakeT={type:'TEXT',codes:[[1,dtext],[10,String(eNum(e,11,0))],[20,String(eNum(e,21,0))],
+            [40,String(Math.abs(eNum(e,140,2.5))||2.5)],[50,String(eNum(e,53,0))],[72,'1'],[73,'2']]};
+          cadTextPrim(ctx,fakeT,style,mat,false);
+        }
+      }
+    }else if(type==='HATCH'){
+      cadHatch(ctx,e,style,mat);
+    }else if(type==='SOLID'||type==='TRACE'||type==='3DFACE'){
+      pts=[[eNum(e,10,0),eNum(e,20,0)],[eNum(e,11,0),eNum(e,21,0)],
+           [eNum(e,13,0),eNum(e,23,0)],[eNum(e,12,0),eNum(e,22,0)]];
+      cadPath(ctx,pts,true,style,mat,'solid');
+    }else if(type==='LEADER'){
+      pts=[];var curL=null;
+      e.codes.forEach(function(p){
+        if(p[0]===10){curL=[parseFloat(p[1])||0,0];pts.push(curL);}
+        else if(p[0]===20&&curL)curL[1]=parseFloat(p[1])||0;
+      });
+      cadPath(ctx,pts,false,style,mat);
+    }else if(type==='VIEWPORT'){
+      ctx.stats.paper++;
+    }else{
+      cadSkip(ctx,type);
+    }
+  }
+}
+function expandCad(dxf){
+  var ctx={dxf:dxf,prims:[],stats:{total:0,drawn:0,skipped:{},paper:0,hidden:0,hatch:0,spline:0,dimNoBlock:0}};
+  expandCadList(ctx,dxf.entities,matId(),{color:null,dash:null,lwMm:null},0,false);
+  if(!ctx.prims.length)
+    throw new Error('没找到能画的图元：可能是空图、只有外部参照，或内容都在纸空间/关闭的图层里');
+  var minX=1e18,minY=1e18,maxX=-1e18,maxY=-1e18;
+  function grow(x,y){if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
+  ctx.prims.forEach(function(p){
+    if(p.kind==='path')p.pts.forEach(function(q){grow(q[0],q[1]);});
+    else if(p.kind==='point')grow(p.x,p.y);
+    else if(p.kind==='text'){
+      var w=0;for(var i=0;i<p.str.length;i++)w+=p.str.charCodeAt(i)>255?1:0.62;
+      w*=p.h*p.widthFactor;
+      var lines=p.str.split('\n').length;
+      grow(p.x-w/2,p.y-p.h*lines);grow(p.x+w/2,p.y+p.h*lines);
+    }
+  });
+  if(!(maxX>minX))maxX=minX+1;
+  if(!(maxY>minY))maxY=minY+1;
+  return {prims:ctx.prims,stats:ctx.stats,bounds:{minX:minX,minY:minY,maxX:maxX,maxY:maxY}};
+}
+function cadPaper(paper,orient,bounds){
+  var base=paper==='a3'?{w:297,h:420,pw:841.89,ph:1190.55}:{w:210,h:297,pw:595.28,ph:841.89};
+  var landscape=orient==='landscape'||(orient==='auto'&&(bounds.maxX-bounds.minX)>=(bounds.maxY-bounds.minY));
+  return landscape?{wMm:base.h,hMm:base.w,wPt:base.ph,hPt:base.pw,landscape:true}
+                  :{wMm:base.w,hMm:base.h,wPt:base.pw,hPt:base.ph,landscape:false};
+}
+function renderCad(canvas,cad,opts){
+  var paper=cadPaper(opts.paper,opts.orient,cad.bounds);
+  var W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  var pxPerMm=W/paper.wMm,margin=10*pxPerMm;
+  var bw=cad.bounds.maxX-cad.bounds.minX,bh=cad.bounds.maxY-cad.bounds.minY;
+  var scale=Math.min((W-margin*2)/bw,(H-margin*2)/bh);
+  var ox=(W-bw*scale)/2,oy=(H-bh*scale)/2;
+  function X(x){return ox+(x-cad.bounds.minX)*scale;}
+  function Y(y){return oy+(cad.bounds.maxY-y)*scale;}
+  var ordered=cad.prims.filter(function(p){return p.kind==='path'&&p.fill;})
+    .concat(cad.prims.filter(function(p){return !(p.kind==='path'&&p.fill);}));
+  ordered.forEach(function(p){
+    if(p.kind==='point'){
+      ctx.fillStyle=cadPrintColor(p.color,opts.bw);
+      ctx.beginPath();ctx.arc(X(p.x),Y(p.y),Math.max(1.6,pxPerMm*0.35),0,7);ctx.fill();
+      return;
+    }
+    if(p.kind==='text'){
+      var fs=p.h*scale*1.12;
+      if(fs<1)return;
+      ctx.save();
+      ctx.translate(X(p.x),Y(p.y));
+      ctx.rotate(-p.rot*Math.PI/180);
+      if(p.widthFactor&&Math.abs(p.widthFactor-1)>0.01)ctx.scale(p.widthFactor,1);
+      ctx.font='500 '+fs+'px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+      ctx.fillStyle=cadPrintColor(p.color,opts.bw);
+      ctx.textAlign=p.align;
+      var lines=[];
+      p.str.split('\n').forEach(function(seg){
+        if(p.wrapWidth>0&&ctx.measureText(seg).width>p.wrapWidth*scale/Math.max(0.2,p.widthFactor)){
+          var maxW=p.wrapWidth*scale/Math.max(0.2,p.widthFactor),line='';
+          for(var i=0;i<seg.length;i++){
+            if(ctx.measureText(line+seg[i]).width>maxW&&line){lines.push(line);line=seg[i];}
+            else line+=seg[i];
+          }
+          if(line)lines.push(line);
+        }else lines.push(seg);
+      });
+      var lh=fs*1.5*(p.lineSpacing||1),startY=0;
+      if(p.va==='top'){ctx.textBaseline='top';startY=0;}
+      else if(p.va==='middle'){ctx.textBaseline='middle';startY=-lh*(lines.length-1)/2;}
+      else if(p.va==='bottom'){ctx.textBaseline='bottom';startY=-lh*(lines.length-1);}
+      else{ctx.textBaseline='alphabetic';startY=-lh*(lines.length-1);}
+      lines.forEach(function(line,i){ctx.fillText(line,0,startY+i*lh);});
+      ctx.restore();
+      return;
+    }
+    ctx.beginPath();
+    p.pts.forEach(function(q,i){if(i===0)ctx.moveTo(X(q[0]),Y(q[1]));else ctx.lineTo(X(q[0]),Y(q[1]));});
+    if(p.closed)ctx.closePath();
+    var col=cadPrintColor(p.color,opts.bw);
+    if(p.fill){
+      ctx.save();
+      ctx.globalAlpha=p.fill==='hatch'?0.32:0.9;
+      ctx.fillStyle=opts.bw?'rgb(120,120,120)':col;
+      ctx.fill();ctx.restore();
+    }
+    var lwPx=Math.max(0.8,(p.lwMm||0.25)*pxPerMm*opts.lineFactor);
+    if(p.widthUnits)lwPx=Math.max(lwPx,Math.min(p.widthUnits*scale,H*0.05));
+    ctx.lineWidth=lwPx;ctx.strokeStyle=col;
+    ctx.lineJoin='round';ctx.lineCap='round';
+    if(p.dash){
+      var pattern;
+      if(p.dash.px)pattern=p.dash.px.map(function(n){return n*Math.max(0.7,pxPerMm/4);});
+      else{
+        pattern=p.dash.units.map(function(n){return Math.abs(n)*scale;});
+        var mx=Math.max.apply(null,pattern);
+        if(mx<3){var k=7/(mx||1);pattern=pattern.map(function(n){return n*k;});}
+        pattern=pattern.map(function(n){return Math.min(220,Math.max(1.2,n));});
+      }
+      ctx.setLineDash(pattern);
+    }else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  return paper;
+}
+async function readCadFile(file){
+  var buf=await file.arrayBuffer(),bytes=new Uint8Array(buf);
+  var head='';
+  for(var i=0;i<Math.min(64,bytes.length);i++)head+=String.fromCharCode(bytes[i]);
+  if(/^AC1[0-9]/.test(head)){
+    var err=new Error('这是 DWG 文件');err.isDwg=true;throw err;
+  }
+  if(head.indexOf('AutoCAD Binary DXF')===0)
+    throw new Error('这是二进制 DXF，浏览器读不了。请在 CAD 里另存时选 ASCII DXF（普通 DXF）再转');
+  var sniff='';
+  try{sniff=new TextDecoder('windows-1252').decode(bytes.slice(0,300000));}catch(e){}
+  var gbk=/ANSI_936|GB2312|GBK/i.test(sniff),text='';
+  try{text=new TextDecoder(gbk?'gbk':'utf-8').decode(bytes);}
+  catch(e){text=new TextDecoder('utf-8').decode(bytes);}
+  if(!gbk){
+    var repl=(text.match(/�/g)||[]).length;
+    if(repl>20){
+      try{
+        var alt=new TextDecoder('gbk').decode(bytes);
+        if((alt.match(/�/g)||[]).length<repl)text=alt;
+      }catch(e){}
+    }
+  }
+  return text;
+}
+function toolFmtCad(){
+  session.file=null;session.cad=null;
+  var dwgSteps='<b>DWG 为什么不能直接转：</b>DWG 是 Autodesk 的闭源二进制格式，浏览器里没有可靠的本地解析库，硬转只会出乱图，所以这里不假装能转。'
+    +'<br><b>另存 DXF 的步骤（电脑上，1 分钟）：</b>'
+    +'<br>1. 用 AutoCAD / 天正 / 浩辰等打开 DWG 图纸；'
+    +'<br>2. 点左上角菜单「另存为 → 其他格式」（或在命令行输入 SAVEAS 回车）；'
+    +'<br>3. 文件类型选「AutoCAD DXF (*.dxf)」，保存；'
+    +'<br>4. 把存好的 .dxf 文件发到手机，在这里选它就能转 PDF。'
+    +'<br>图纸里有外部参照的话，先在 CAD 里把参照绑定（XBIND）再另存，不然参照内容会缺。';
+  $('#tool-body').innerHTML='<div class="panel"><h3>选择 CAD 图纸</h3>'
+    +uploadHtml('up','选择 DXF 图纸文件','线、圆弧、多段线、文字、标注、图块尽量保留，本地解析不上传','.dxf,.dwg',false,false)
+    +'<div id="info" style="margin-top:12px"></div>'
+    +'<div id="preview-area" class="hidden" style="margin-top:12px"><div class="canvas-wrap" style="background:#fff;border:.5px solid var(--sep)"><canvas id="cad-preview" style="width:100%;height:auto;display:block"></canvas></div></div>'
+    +'<div class="field"><label>纸张</label>'+segHtml('paper',[['a4','A4'],['a3','A3']],'a3')+'</div>'
+    +'<div class="field"><label>方向</label>'+segHtml('orient',[['auto','自动'],['landscape','横向'],['portrait','纵向']],'auto')+'</div>'
+    +'<div class="field"><label>颜色</label>'+segHtml('colormode',[['color','彩色（白底）'],['bw','黑白打印']],'color')+'</div>'
+    +'<div class="field"><label>线条粗细：<span id="lw-label">100%</span></label><input type="range" id="lw" min="50" max="220" value="100"></div>'
+    +'<button class="primary" id="go">转成 PDF</button>'
+    +'<button class="secondary" id="go-png">同时下载 PNG 图片</button>'
+    +'<div class="note" id="dwg-help" style="margin-top:14px;line-height:1.75">'+dwgSteps+'</div>'
+    +'<p class="note">如实说明：PDF 按 300dpi 高清渲染生成，放大看线条和中文标注都清楚，但不是矢量、文字不能复制。填充图案以半透明色块代替（不还原斜线图案），样条曲线为近似拟合；外部参照、三维实体、图片、纸空间布局可能缺失，关闭/冻结图层按 CAD 习惯不画。黄色等浅色线在白底上会自动压深，免得看不见。</p></div>';
+  function opts(){
+    return {paper:getPaper(),orient:getOrient(),bw:getColor()==='bw',lineFactor:+$('#lw').value/100};
+  }
+  function drawPreview(){
+    if(!session.cad)return;
+    var o=opts(),paper=cadPaper(o.paper,o.orient,session.cad.bounds);
+    var canvas=$('#cad-preview');
+    canvas.width=1500;canvas.height=Math.round(1500*paper.hMm/paper.wMm);
+    renderCad(canvas,session.cad,o);
+  }
+  var getPaper=bindSeg('paper',drawPreview),getOrient=bindSeg('orient',drawPreview),getColor=bindSeg('colormode',drawPreview);
+  $('#lw').oninput=function(){$('#lw-label').textContent=this.value+'%';drawPreview();};
+  bindUpload('up',async function(fs){
+    var f=fs[0];session.file=f;session.cad=null;
+    $('#preview-area').classList.add('hidden');
+    if(extOf(f.name)==='dwg'){
+      $('#info').innerHTML='<div class="status"><b style="color:var(--danger)">'+escHtml(f.name)+' 是 DWG，不能直接转。</b><br>按下面步骤先另存为 DXF，再回来选 DXF 文件。</div>';
+      $('#dwg-help').scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if(f.size>40*1048576){toast('文件超过 40MB，手机解析可能很慢或失败');}
+    setStatus('正在本地解析图纸…',0.3);
+    try{
+      var text=await readCadFile(f);
+      setStatus('正在展开图块和标注…',0.6);
+      await new Promise(function(r){setTimeout(r,30);});
+      var dxf=parseDxf(text);
+      session.cad=expandCad(dxf);
+      var b=session.cad.bounds,st=session.cad.stats;
+      var unitName={1:'英寸',2:'英尺',4:'毫米',5:'厘米',6:'米'}[dxf.header.insunits]||'图纸单位';
+      var skipped=Object.keys(st.skipped).map(function(k){return k+'×'+st.skipped[k];});
+      var warns=[];
+      if(st.hatch)warns.push('填充 '+st.hatch+' 处以色块显示');
+      if(st.spline)warns.push('样条曲线 '+st.spline+' 条近似拟合');
+      if(st.dimNoBlock)warns.push(st.dimNoBlock+' 个标注没有图形块、只画了尺寸线');
+      if(st.paper)warns.push('纸空间内容 '+st.paper+' 个未画（只转模型空间）');
+      if(st.hidden)warns.push('关闭/冻结/不打印图层 '+st.hidden+' 个图元未画');
+      $('#info').innerHTML='<div class="status"><b style="color:var(--text)">'+escHtml(f.name)+'</b> · '+fmtSize(f.size)
+        +'<br>图层 '+dxf.layerCount+' 个 · 画出图元 '+st.drawn+' 个'
+        +(skipped.length?'<br>没画的：'+escHtml(skipped.join('、')):'')
+        +'<br>图纸范围 '+(b.maxX-b.minX).toFixed(1)+' × '+(b.maxY-b.minY).toFixed(1)+' '+unitName
+        +(warns.length?'<br>'+escHtml(warns.join('；')):'')
+        +'<br>下面是预览，选好纸张和颜色再点转换。</div>';
+      $('#preview-area').classList.remove('hidden');
+      drawPreview();
+      setStatus('解析完成，预览无误就点「转成 PDF」');
+      $('#preview-area').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }catch(e){
+      setStatus('');
+      if(e.isDwg){
+        $('#info').innerHTML='<div class="status"><b style="color:var(--danger)">这个文件实际是 DWG（只是改了扩展名），不能直接转。</b><br>按下面步骤先另存为 DXF，再回来选 DXF 文件。</div>';
+        $('#dwg-help').scrollIntoView({behavior:'smooth',block:'center'});
+      }else toast(e.message||'图纸解析失败');
+    }
+  });
+  async function renderFull(){
+    var o=opts(),paper=cadPaper(o.paper,o.orient,session.cad.bounds);
+    var canvas=makeCanvas(Math.round(paper.wMm/25.4*300),Math.round(paper.hMm/25.4*300));
+    renderCad(canvas,session.cad,o);
+    var png=await canvasBlob(canvas,'image/png');
+    return {paper:paper,png:png};
+  }
+  $('#go').onclick=async function(){
+    if(!session.cad){toast('先选 DXF 图纸（DWG 要先另存 DXF）');return;}
+    busy(this,true,'生成中…');setStatus('正在按 300dpi 渲染并生成 PDF…',0.5);
+    try{
+      needLib('PDF 工具','PDFLib');
+      var r=await renderFull();
+      var doc=await PDFLib.PDFDocument.create();
+      var emb=await doc.embedPng(await r.png.arrayBuffer());
+      var page=doc.addPage([r.paper.wPt,r.paper.hPt]);
+      page.drawImage(emb,{x:0,y:0,width:r.paper.wPt,height:r.paper.hPt});
+      var blob=new Blob([await doc.save()],{type:'application/pdf'});
+      var o=addOutput(baseName(session.file.name)+'.pdf',blob);
+      setStatus('');
+      showResult('<img class="preview-img" src="'+URL.createObjectURL(r.png)+'" alt="图纸预览" style="margin-bottom:12px;border:.5px solid var(--sep)">'
+        +'<div class="status">'+escHtml(o.name)+' · '+fmtSize(o.size)+' · '+(getPaper().toUpperCase())+(r.paper.landscape?' 横向':' 纵向')+'</div>'
+        +'<button class="primary" id="dl-btn">下载 PDF</button>'
+        +'<p class="note">也已放进底部「文件」，本次打开期间可再下载。</p>');
+      $('#dl-btn').onclick=function(){downloadBlob(o.blob,o.name);};
+    }catch(e){setStatus('');toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+  $('#go-png').onclick=async function(){
+    if(!session.cad){toast('先选 DXF 图纸（DWG 要先另存 DXF）');return;}
+    busy(this,true,'生成中…');
+    try{
+      var r=await renderFull();
+      resultDownload(addOutput(baseName(session.file.name)+'.png',r.png),true);
+    }catch(e){toast(e.message||'转换失败');}
+    busy(this,false);
+  };
+}
+
+/* ---------- 初始化 ---------- */
+renderSections();
+renderFiles();
+showView('toolbox');
+</script>
+</body>
+</html>
